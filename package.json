@@ -1,0 +1,12 @@
+{
+  "name": "solana-info-jp",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Solana 専門の日本語・非公式情報サイト（静的な HTML・CSS・JavaScript）",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "build:sites": "node sites/build.mjs"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "entrypoint": "worker.mjs",
+  "compatibilityDate": "2026-10-01",
+  "compatibilityFlags": [],
+  "modules": [
+    {
+      "name": "worker.mjs",
+      "type": "esm",
+      "path": "worker.mjs"
+    },
+    {
+      "name": "news.mjs",
+      "type": "esm",
+      "path": "../news.mjs"
+    },
+    {
+      "name": "updates.mjs",
+      "type": "esm",
+      "path": "../updates.mjs"
+    },
+    {
+      "name": "data.js",
+      "type": "esm",
+      "path": "../data.js"
+    }
+  ],
+  "assetsDirectory": "assets",
+  "spa": true
+}

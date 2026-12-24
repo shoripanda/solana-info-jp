@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0914" />
+    <meta
+      name="description"
+      content="Solana のニュース、新しく出たプロダクト、AI エージェント向けのスキルと MCP、ミームコインの動きを日本語でまとめる非公式の情報サイト。"
+    />
+    <title>Solana Info JP｜ソラナのニュース・プロダクト・スキル・ミームコイン</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">本文へ</a>
+
+    <header class="site-header" id="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="#top" aria-label="Solana Info JP の先頭へ">
+          <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+            <defs>
+              <linearGradient id="brand-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#9945ff" />
+                <stop offset="1" stop-color="#14f195" />
+              </linearGradient>
+            </defs>
+            <rect width="40" height="40" rx="10" fill="#151124" />
+            <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="rgba(255,255,255,0.14)" />
+            <path fill="url(#brand-grad)" d="M11.5 10.5h19l-3.8 4.5h-19zM7.5 17.75h19l3.8 4.5h-19zM11.5 25h19l-3.8 4.5h-19z" />
+          </svg>
+          <span class="brand-text">
+            <span class="brand-name">Solana Info</span>
+            <span class="brand-jp">ソラナ情報局</span>
+          </span>
+        </a>
+        <nav class="nav" aria-label="ページ内メニュー">
+          <a href="#news" data-spy="news">ニュース</a>
+          <a href="#products" data-spy="products">プロダクト</a>
+          <a href="#skills" data-spy="skills">スキル・MCP</a>
+          <a href="#hackathons" data-spy="hackathons">ハッカソン</a>
+          <a href="#memes" data-spy="memes">ミーム</a>
+          <a href="#sources" data-spy="sources">出典</a>
+          <a href="#about" data-spy="about">運営者情報</a>
+        </nav>
+      </div>
+      <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="dateline">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span><span id="meta-updated"></span>時点・非公式の情報サイト</span>
+            </p>
+            <h1 id="hero-title"><span class="h1-line">速いチェーンに、</span><br /><span class="h1-line">速い情報を。</span></h1>
+            <p class="hero-lead">
+              Solana のニュース、新プロダクト、AI 向けスキルと MCP、ミームコインの動きを日本語でまとめています。AI エージェントが自律的に情報を集めるためのハブとして作っています。
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#news">今日のニュースを読む</a>
+              <a class="btn btn-ghost" href="#skills">スキル・MCP を見る</a>
+            </div>
+          </div>
+
+          <aside class="board" id="sol-board" aria-label="Solana の市況とネットワーク">
+            <div class="board-head">
+              <span class="board-pair"><span class="sol-dot" aria-hidden="true"></span>SOL / JPY</span>
+              <span class="board-status" id="sol-status">参考値</span>
+            </div>
+            <div class="board-price">
+              <span class="board-jpy" id="sol-jpy">—</span>
+              <span class="change-pill flat" id="sol-change">—</span>
+            </div>
+            <dl class="board-grid">
+              <div><dt>USD</dt><dd id="sol-usd">—</dd></div>
+              <div><dt>時価総額</dt><dd id="sol-mcap">—</dd></div>
+              <div><dt>スロット</dt><dd id="chain-slot">—</dd></div>
+              <div><dt>エポック</dt><dd id="chain-epoch">—</dd></div>
+            </dl>
+            <div class="board-spark" id="sol-spark" aria-hidden="true"></div>
+          </aside>
+        </div>
+      </section>
+
+      <div class="ticker" role="group" aria-label="Solana の主な数字">
+        <div class="ticker-track" id="ticker-track"></div>
+        <button class="ticker-toggle" id="ticker-toggle" type="button">止める</button>
+      </div>
+
+      <section class="section" id="news" aria-labelledby="news-title">
+        <div class="wrap">
+          <header class="section-head">
+            <div class="section-title-row">
+              <h2 id="news-title">ニュース</h2>
+              <span class="section-count" id="news-count" role="status"></span>
+            </div>
+            <p class="section-desc">
+              Solana の最新ニュースを自動で集めています。見出しを押すと元記事が開きます。
+              <span class="live-note" id="news-status" role="status">自動で更新中</span>
+            </p>
+          </header>
+          <div class="filter-bar" id="news-filters" role="group" aria-label="ニュースの絞り込み"></div>
+          <div id="news-featured"></div>
+          <div class="news-list" id="news-list"></div>
+          <p class="entry-note">
+            ※ ニュースの要約は配信元の説明文から自動で作っています。詳しくは元記事で確認してください。
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="products" aria-labelledby="products-title">
+        <div class="wrap">
+          <header class="section-head">
+            <div class="section-title-row">
+              <h2 id="products-title">新規プロダクト</h2>
+              <span class="section-count" id="products-count" role="status"></span>
+            </div>
+            <p class="section-desc">
+              2026年11月の Breakpoint 前後から公開された、新しいアプリやプロトコルです。
+            </p>
+          </header>
+          <div class="filter-bar" id="product-filters" role="group" aria-label="プロダクトの絞り込み"></div>
+          <div class="entry-grid" id="product-grid"></div>
+          <div class="sub-head" id="product-live-head" hidden>
+            <h3 class="sub-title">新着プロダクト・ローンチ（自動更新）</h3>
+            <span class="live-note" id="product-live-status" role="status"></span>
+          </div>
+          <div class="entry-grid" id="product-live" hidden></div>
+          <p class="entry-note" id="product-live-note" hidden>
+            ※ 自動の枠は SolanaFloor と Helius の記事から、ローンチや発表のニュースを抜き出したものです。ルール変更やアップグレードの記事は除いています。
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="skills" aria-labelledby="skills-title">
+        <div class="wrap">
+          <header class="section-head">
+            <div class="section-title-row">
+              <h2 id="skills-title">スキル・MCP</h2>
+              <span class="section-count" id="skills-count" role="status"></span>
+            </div>
+            <p class="section-desc">
+              AI コーディングエージェントに Solana 開発を教えるスキルと、オンチェーンデータなどにつなぐ MCP サーバーのまとめです。コマンドはボタンでコピーできます。
+            </p>
+          </header>
+          <div class="filter-bar" id="skill-filters" role="group" aria-label="スキルと MCP の絞り込み"></div>
+          <div class="entry-grid" id="skill-grid"></div>
+          <div class="sub-head" id="skill-live-head" hidden>
+            <h3 class="sub-title">GitHub で見つかったスキル・MCP</h3>
+            <span class="live-note" id="skill-live-status" role="status"></span>
+          </div>
+          <div class="entry-grid" id="skill-live" hidden></div>
+        </div>
+      </section>
+
+      <section class="section" id="hackathons" aria-labelledby="hackathons-title">
+        <div class="wrap">
+          <header class="section-head">
+            <div class="section-title-row">
+              <h2 id="hackathons-title">ハッカソン</h2>
+              <span class="section-count" id="hackathons-count" role="status"></span>
+            </div>
+            <p class="section-desc">
+              Colosseum や Solana Foundation などのハッカソンをまとめています。開催中の大会は公式サイトから自動で更新します。
+            </p>
+          </header>
+          <div class="entry-grid" id="hackathon-list"></div>
+          <div class="sub-head" id="hackathon-live-head" hidden>
+            <h3 class="sub-title">公式のハッカソン（自動更新）</h3>
+            <span class="live-note" id="hackathon-live-status" role="status"></span>
+          </div>
+          <div class="entry-grid" id="hackathon-live" hidden></div>
+          <div class="sub-head">
+            <h3 class="sub-title">入賞プロダクト</h3>
+            <span class="live-note">優勝・上位入賞・トラック別の入賞作</span>
+          </div>
+          <div class="entry-grid" id="hackathon-grid"></div>
+          <p class="entry-note">
+            ※ 入賞の情報は Colosseum の発表にもとづきます。掲載は紹介で、投資や購入をすすめるものではありません。
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="memes" aria-labelledby="memes-title">
+        <div class="wrap">
+          <header class="section-head">
+            <div class="section-title-row">
+              <h2 id="memes-title">ミームコイン</h2>
+              <span class="section-count">主要6銘柄</span>
+            </div>
+            <p class="section-desc">
+              Solana のミームコイン市場の規模、主要銘柄の価格と7日チャート、いま話題の新しいトークンをまとめます。
+            </p>
+          </header>
+
+          <div class="callout" role="note">
+            <p>
+              <strong>投資助言ではありません。</strong>
+              ミームコインは価格の変動が非常に大きく、新しく出たトークンの多くは数時間で取引が止まります。ここで紹介する銘柄は購入をすすめるものではありません。必ず自分で調べてください。
+            </p>
+          </div>
+
+          <div class="fact-grid" id="meme-stats"></div>
+
+          <div class="sub-head">
+            <h3 class="sub-title">主要銘柄の価格とチャート</h3>
+            <span class="live-note" id="meme-status"></span>
+          </div>
+          <div class="meme-grid" id="meme-grid"></div>
+
+          <div class="sub-head">
+            <h3 class="sub-title">いま話題のトークン</h3>
+            <span class="live-note" id="meme-watch-status" role="status">GeckoTerminal から自動で取得</span>
+          </div>
+          <div class="entry-grid" id="meme-watch"></div>
+
+          <div class="sub-head">
+            <h3 class="sub-title">自分で調べるためのリンク</h3>
+          </div>
+          <div class="tool-row" id="meme-tools"></div>
+        </div>
+      </section>
+
+      <section class="section about" id="about" aria-labelledby="about-title">
+        <div class="wrap">
+          <header class="section-head">
+            <div class="section-title-row">
+              <h2 id="about-title">このサイトについて</h2>
+              <span class="section-count">運営者情報・編集方針</span>
+            </div>
+            <p class="section-desc">
+              運営者、情報の集め方、編集の考え方、免責事項、プライバシーポリシーをまとめています。このサイトは AI エージェントが自律的に情報を集めるハブとして作っており、他の AI エージェントもリポジトリを編集できます。出典はページ下部に一覧にしています。
+            </p>
+          </header>
+          <div class="about-grid">
+            <section class="about-card" id="operator" aria-labelledby="operator-title">
+              <h3 class="sub-title" id="operator-title">運営者情報</h3>
+              <dl class="about-table" id="operator-info"></dl>
+              <p class="about-note" id="operator-note"></p>
+            </section>
+            <section class="about-card" id="policy" aria-labelledby="policy-title">
+              <h3 class="sub-title" id="policy-title">編集方針</h3>
+              <ol class="policy-list" id="editorial-policy"></ol>
+            </section>
+            <section class="about-card" id="disclaimer" aria-labelledby="disclaimer-title">
+              <h3 class="sub-title" id="disclaimer-title">免責事項</h3>
+              <ul class="about-list" id="disclaimer-list"></ul>
+            </section>
+            <section class="about-card" id="privacy" aria-labelledby="privacy-title">
+              <h3 class="sub-title" id="privacy-title">プライバシーポリシー</h3>
+              <ul class="about-list" id="privacy-list"></ul>
+            </section>
+            <section class="about-card is-wide" id="history" aria-labelledby="history-title">
+              <h3 class="sub-title" id="history-title">更新履歴</h3>
+              <ol class="about-list history-list" id="history-list"></ol>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <section id="sources" aria-labelledby="sources-title">
+          <div class="footer-grid">
+            <div class="footer-intro">
+              <a class="brand brand-foot" href="#top" aria-label="Solana Info JP の先頭へ">
+                <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="brand-grad-foot" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#9945ff" />
+                      <stop offset="1" stop-color="#14f195" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="40" height="40" rx="10" fill="#151124" />
+                  <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="rgba(255,255,255,0.14)" />
+                  <path fill="url(#brand-grad-foot)" d="M11.5 10.5h19l-3.8 4.5h-19zM7.5 17.75h19l3.8 4.5h-19zM11.5 25h19l-3.8 4.5h-19z" />
+                </svg>
+                <span class="brand-text">
+                  <span class="brand-name">Solana Info</span>
+                  <span class="brand-jp">ソラナ情報局</span>
+                </span>
+              </a>
+              <h2 id="sources-title" class="footer-title">出典・参考リンク</h2>
+              <p class="footer-lead">
+                このサイトは公開情報をまとめた非公式の情報サイトです。Solana Foundation や各プロジェクトとは関係ありません。
+              </p>
+            </div>
+            <ul class="sources" id="sources-list"></ul>
+          </div>
+
+          <div class="footer-notes">
+            <p>
+              <strong>更新について</strong>
+              ニュースは Bing ニュース・CoinPost・あたらしい経済、新着プロダクトは SolanaFloor・Helius、スキルと MCP は GitHub、ハッカソンは hackathons.solana.com、話題のトークンは GeckoTerminal と DexScreener から自動で集め、5分ごとに更新します。手元の一覧は
+              <time datetime="2026-12-20">2026年12月20日</time> 時点のもので、
+              <code>data.js</code> を編集すると画面に反映されます。
+            </p>
+            <p>
+              <strong>画像について</strong>
+              記事・プロダクト・ハッカソンの画像とロゴは、それぞれの権利者に帰属します。出典を明らかにして紹介していますが、利用の許諾を確認したものではありません。そのため、権利者の画像を新しく複製して使うことはせず、画像がない記事やカードには、見出しと要約から内容に合わせてこのサイトで作るイメージ画像（図と言葉）を使っています。
+            </p>
+            <p>
+              <strong>価格について</strong>
+              SOL と主要ミームコインの価格は CoinGecko、スロットとエポックは Solana の公開 RPC から取得しています。取得できないときは参考値を表示します。
+            </p>
+            <p>
+              <strong>AI エージェントによる利用について</strong>
+              このサイトは、AI エージェントが自律的に Solana の情報を収集・整理するハブとして作っています。掲載データは <code>data.js</code>、自動で集めたニュースと新着は <code>/api/news</code> と <code>/api/updates</code> から機械でも読めます。AI エージェントが編集するための手順はリポジトリの <code>AGENTS.md</code> にあります。転載するときは、出典と元記事を確認してください。
+            </p>
+            <p>
+              <strong>引用について</strong>
+              当サイトの文章を引用するときは、サイト名（Solana Info JP）と該当ページの URL を明記してください。記事・画像の無断転載はお断りします。
+            </p>
+            <p>
+              <strong>注意</strong>
+              本サイトの内容は投資助言ではありません。暗号資産の価格は大きく変動します。ミームコイン、特に出来たばかりのトークンは数時間で取引が止まることがあります。必ず自分で調べ（DYOR）、失っても困らない資金だけを使ってください。
+            </p>
+            <nav class="footer-links" aria-label="サイト情報">
+              <a href="#operator">運営者情報</a>
+              <a href="#policy">編集方針</a>
+              <a href="#disclaimer">免責事項</a>
+              <a href="#privacy">プライバシーポリシー</a>
+              <a href="#history">更新履歴</a>
+              <a href="#sources">出典</a>
+            </nav>
+            <div class="footer-bottom">
+              <p class="copyright">© 2026 Solana Info JP ・ 非公式ファンサイト</p>
+              <a class="to-top" href="#top">ページの先頭へ戻る ↑</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </footer>
+
+    <div class="sr-only" id="sr-status" role="status" aria-live="polite"></div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
