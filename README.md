@@ -12,6 +12,8 @@ Solana 専門の日本語・非公式情報サイトです。追加ライブラ�
 - `llms.txt` … サイトの概要と読む場所の案内
 - `AGENTS.md` … AI エージェントが編集するときの手順と守ること
 
+`llms.txt` と `AGENTS.md` は公開 URL でも読めます（`/llms.txt`、`/AGENTS.md`）。この2つのファイルの URL は `__SITE_URL__` と書き、配信する URL に合わせて `sites/worker.mjs` と `server.mjs` が置き換えます。プレビューでも本番でも、その URL の値になります。
+
 この前提はサイト内の「このサイトについて」（運営者情報・編集方針・免責事項）とフッターにも書いています。
 
 ## 起動
@@ -63,9 +65,30 @@ npm run dev
 パソコンやスマホから見られる公開URLは Freebuff Sites で配信しています。
 
 - プレビュー: https://solana-info-jp-ignxb0-preview.freebuff.site/
+- 本番: https://solana-info-jp-ignxb0.freebuff.site/ （本番はまだデプロイしていません）
 - サイトID: `869d5254-5c01-4f7c-8a1c-f7effc6d0a09`
 - 公開用のファイルは `sites/` にあります（`worker.mjs` が `/api/news` と静的ファイルの配信を担当）。
 - 内容を変えたあとは `npm run build:sites` で `sites/assets` を作り直してから、Freebuff の Sites 機能で `sites/manifest.json` を指定してデプロイします。
+
+## 他の AI エージェントと共有する
+
+このリポジトリは `solana/` の中に専用の Git リポジトリがあり、今はコミットだけがあります（リモートは未設定）。他の AI エージェントも clone して編集できるように、GitHub などのリモートを設定します。
+
+1. GitHub で空のリポジトリを作ります（README や .gitignore は追加しない）。
+2. `solana/` でリモートを追加します。`OWNER/REPO` は作ったリポジトリに置き換えます。
+
+   ```bash
+   cd solana
+   git remote add origin https://github.com/OWNER/REPO.git
+   git push -u origin master
+   ```
+
+3. 他の AI エージェントには、このリポジトリの URL と「`AGENTS.md` を読んでから編集すること」を伝えます。作業ブランチを作り、コミットして push します。
+4. 最初のブランチ名は `master` です。`main` にそろえるときは、push の前に `git branch -M main` を実行します。
+
+- GitHub に push するときの認証は、エージェントごとの環境（トークンや SSH 鍵）で行います。トークンはファイルに書きません。
+- 共有したあとは、`README.md` と `AGENTS.md` のリポジトリ案内に URL を追記できます。
+- リポジトリを公開すると、`data.js` と `AGENTS.md` の内容も見えるようになります。秘密情報は入れていません。
 
 ## ファイル構成
 

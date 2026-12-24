@@ -16,6 +16,7 @@ const types = {
   '.svg': 'image/svg+xml',
   '.json': 'application/json; charset=utf-8',
   '.md': 'text/markdown; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
 };
@@ -41,11 +42,17 @@ createServer(async (req, res) => {
       return;
     }
     const body = await readFile(file);
+    let text = null;
+    if (pathname === '/llms.txt' || pathname === '/AGENTS.md') {
+      // 配信する URL に合わせて __SITE_URL__ を置き換える。
+      const origin = `http://${req.headers.host || `localhost:${port}`}`;
+      text = (await readFile(file, 'utf8')).replaceAll('__SITE_URL__', origin);
+    }
     res.writeHead(200, {
       'content-type': types[extname(file).toLowerCase()] || 'application/octet-stream',
       'cache-control': 'no-cache',
     });
-    res.end(body);
+    res.end(text ?? body);
   } catch {
     res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Not found');
   }

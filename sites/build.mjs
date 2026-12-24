@@ -6,7 +6,7 @@ import { join } from 'node:path';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const root = join(here, '..');
 const out = join(here, 'assets');
-const files = ['index.html', 'styles.css', 'app.js', 'art.js', 'data.js', 'favicon.svg', 'llms.txt'];
+const files = ['index.html', 'styles.css', 'app.js', 'art.js', 'data.js', 'favicon.svg', 'llms.txt', 'AGENTS.md'];
 const dirs = ['img'];
 
 await rm(out, { recursive: true, force: true });

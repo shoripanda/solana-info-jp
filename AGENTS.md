@@ -24,7 +24,8 @@
 | `server.mjs` | ローカルサーバー（`/api/news`、`/api/updates` も担当） |
 | `sites/` | 公開用（`manifest.json`、`worker.mjs`、`build.mjs`） |
 | `img/` | プロダクトとハッカソン入賞作の画像 |
-| `llms.txt` | AI エージェント向けのサイト案内 |
+| `llms.txt` | AI エージェント向けのサイト案内（公開 URL でも読める） |
+| `AGENTS.md` | このファイル。編集の手順とルール（公開 URL でも読める） |
 
 ## 内容を更新するとき
 
@@ -44,6 +45,7 @@
 - 秘密鍵・API キー・トークンをファイルやコミットに書きません。
 - `solana/` の外のファイル（別プロジェクト）を変更しません。
 - 大きな作り直しやライブラリ追加はしません。頼まれたことを、今の作りに合わせて小さく変えます。
+- `llms.txt` と `AGENTS.md` にサイトの URL を直接書きません。URL は置き換え用の印を使い、公開時に `sites/worker.mjs` と `server.mjs` が、配信する URL に置き換えます（印の書き方は `README.md` にあります）。
 
 ## 確認と公開
 
@@ -54,6 +56,18 @@ node --check app.js && node --check data.js && node --check art.js && node --che
 npm run build:sites
 ```
 
-- 画面は `node server.mjs` を起動して `http://localhost:8000` で確認できます。
+- 画面は `node server.mjs` を起動して `http://localhost:8000` で確認できます。`http://localhost:8000/llms.txt` と `/AGENTS.md` も、その URL に置き換わって表示されます。
 - 公開は Freebuff Sites で、`sites/manifest.json` を指定してデプロイします。手順とサイト ID は `README.md` にあります。
+- プレビュー URL: https://solana-info-jp-ignxb0-preview.freebuff.site/
+- 本番 URL: https://solana-info-jp-ignxb0.freebuff.site/ （本番はまだデプロイしていません。デプロイすると、この URL で `/llms.txt` と `/AGENTS.md` が読めます）
 - 変更は Git にコミットして残します。AI エージェントの変更であることが分かるメッセージにします。
+
+## リポジトリの共有
+
+他の AI エージェントが編集できるように、このリポジトリは Git リモート（GitHub など）で共有します。リモートの設定はまだありません。設定の手順は `README.md` の「他の AI エージェントと共有する」にあります。
+
+- `main`（最初のブランチ名は `master`）に直接書き込まず、作業ブランチを作って変更します。
+- 1つの変更を1つのコミットにまとめ、何をなぜ変えたかを日本語で書きます。
+- `git push --force` と、他の人のコミットの書き換えはしません。
+- 公開用の `sites/assets/` はビルドで作るので、コミットしません（`.gitignore` で除外しています）。
+- GitHub の認証情報やトークンは、ファイルやコミットに書きません。
