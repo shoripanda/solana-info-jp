@@ -6,8 +6,11 @@ import { join } from 'node:path';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const root = join(here, '..');
 const out = join(here, 'assets');
-const files = ['index.html', 'styles.css', 'app.js', 'art.js', 'data.js', 'favicon.svg', 'llms.txt', 'AGENTS.md'];
-const dirs = ['img'];
+const files = ['index.html', 'styles.css', 'app.js', 'art.js', 'shapes.js', 'i18n.js', 'en.js', 'data.js', 'favicon.svg', 'llms.txt', 'AGENTS.md', 'THIRD_PARTY.md'];
+const dirs = ['en'];
+
+// 英語版のページを、日本語版と対訳表から作り直す。
+await import('./build-en.mjs');
 
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });

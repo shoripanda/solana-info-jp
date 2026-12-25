@@ -1,4 +1,4 @@
-/* ---------- 新着ニュース（日本語のフィードから見出しと要約を取得） ---------- */
+/* ---------- 新着ニュース（日本語と英語、それぞれの出典から見出しと要約を取得） ---------- */
 /* ローカルの server.mjs と公開用の sites/worker.mjs から使う。 */
 
 export const NEWS_TTL_MS = 5 * 60 * 1000;
@@ -8,13 +8,27 @@ const RETRY_MS = 60 * 1000;
 const NEWS_LIMIT = 16;
 
 // 取得元。概要文が入っている Bing ニュースと日本語メディアのフィードを使う。
-const BING_FEED_URLS = ['Solana', 'ソラナ', 'Solana ソラナ'].map(
-  (q) => `https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=RSS&setlang=ja&cc=jp`,
-);
-const EXTRA_FEEDS = [
-  { url: 'https://coinpost.jp/?feed=rss2', source: 'CoinPost' },
-  { url: 'https://www.neweconomy.jp/feed', source: 'あたらしい経済' },
-];
+// 英語版の見出しは訳したものではなく、英語の記事から別に集める。
+const bing = (locale) => (q) =>
+  `https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=RSS&${locale}`;
+const FEEDS = {
+  ja: {
+    bing: ['Solana', 'ソラナ', 'Solana ソラナ'].map(bing('setlang=ja&cc=jp')),
+    extra: [
+      { url: 'https://coinpost.jp/?feed=rss2', source: 'CoinPost' },
+      { url: 'https://www.neweconomy.jp/feed', source: 'あたらしい経済' },
+    ],
+  },
+  en: {
+    bing: ['Solana', 'Solana Foundation', 'Solana network', 'Solana stablecoin', 'Solana developers'].map(
+      bing('setlang=en&cc=us'),
+    ),
+    extra: [],
+  },
+};
+// 価格の見通しは載せない方針なので、英語の記事に多い予想・煽りの見出しは除く。
+const PRICE_TALK =
+  /price (?:prediction|forecast|analysis|target|outlook)|presale|\b(?:could|will|can|may|might)\b.{0,40}(?:\$\s?\d|\d+x\b|rally|surge|crash|soar)|\b(?:next|best) .{0,20}\b(?:crypto|coin|altcoin)s? to buy|\?\s*$/i;
 
 const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 // 日付が壊れた記事が先頭に居座らないように、1日より先の日付は載せない。
@@ -32,11 +46,20 @@ const NEWS_CATEGORY_RULES = [
   ['マーケット', /価格|相場|時価総額|上昇|下落|高値|安値|取引高|出来高|ミーム|\$SOL|市場|買い|売り/],
 ];
 
-function categorize(title) {
-  for (const [name, pattern] of NEWS_CATEGORY_RULES) {
+const NEWS_CATEGORY_RULES_EN = [
+  ['Upgrades', /quantum|upgrade|Alpenglow|Firedancer|Agave|mainnet|protocol change|validator|inflation|consensus|governance|\bSIMD/i],
+  ['Payments and institutions', /payment|\bbank|stablecoin|tokeni[sz]|\bfunds?\b|\bETFs?\b|institution|regulat|partner|BlackRock|VanEck|Circle|PayPal|Visa|Mastercard|securities|rating|\bMOU\b/i],
+  ['Developers', /developer|\bSDK\b|\bRPC\b|\bAPI\b|testnet|devnet|hackathon|\btools?\b|\bcode\b|engineer/i],
+  ['Products', /launch|release|unveil|introduc|debut|wallet|\bapps?\b|goes live|rolls? out/i],
+  ['Markets', /price|market|\btrad(?:e|er|ing)|rall(?:y|ies)|\bfalls?\b|\bdrops?\b|volume|memecoin|meme coin|inflow|outflow|\$SOL/i],
+];
+
+function categorize(title, lang) {
+  const en = lang === 'en';
+  for (const [name, pattern] of en ? NEWS_CATEGORY_RULES_EN : NEWS_CATEGORY_RULES) {
     if (pattern.test(title)) return name;
   }
-  return 'エコシステム';
+  return en ? 'Ecosystem' : 'エコシステム';
 }
 
 // 範囲外の文字番号は例外になり、フィード全体が読めなくなるので、空にする。
@@ -78,22 +101,24 @@ function plainText(html) {
 }
 
 function summarize(html) {
-  const text = plainText(html);
+  // 配信元の決まり文句は、記事の内容ではないので外す。
+  const text = plainText(html).replace(/^要約は\s*AI\s*生成[^。]*。\s*/, '');
   if (text.length <= SUMMARY_LENGTH) return text;
   const cut = text.slice(0, SUMMARY_LENGTH);
-  const end = Math.max(cut.lastIndexOf('。'), cut.lastIndexOf('．'), cut.lastIndexOf('！'), cut.lastIndexOf('？'));
-  return end >= 60 ? cut.slice(0, end + 1) : `${cut}…`;
+  const end = Math.max(...['。', '．', '！', '？', '. ', '! ', '? '].map((mark) => cut.lastIndexOf(mark)));
+  if (end >= 60) return cut.slice(0, end + 1);
+  // 英語は単語の途中で切らない。
+  const space = cut.lastIndexOf(' ');
+  return `${space > SUMMARY_LENGTH - 20 ? cut.slice(0, space) : cut}…`;
 }
 
-function firstImage(html) {
-  const m = html.match(/<img[^>]+src=["']([^"']+)["']/i);
-  return m ? decodeXml(m[1]) : '';
-}
-
-function makeItem({ title, url, source, pub, summary, image = '' }) {
+function makeItem({ title, url, source, pub, summary }, lang) {
   if (!title || !/^https?:\/\//i.test(url)) return null;
   if (/\p{Extended_Pictographic}/u.test(title)) return null;
   if (!SOLANA_KEYWORD.test(title)) return null;
+  // 日本語版に、ほかの言語の記事を混ぜない。
+  if (lang === 'ja' && !/[ぁ-んァ-ヶ一-龠]/.test(title)) return null;
+  if (lang === 'en' && (PRICE_TALK.test(title) || !/^[\x20-\x7e\u2010-\u203a\u20ac\u00a0-\u00ff]+$/.test(title))) return null;
 
   const time = new Date(pub);
   if (Number.isNaN(time.getTime())) return null;
@@ -105,19 +130,18 @@ function makeItem({ title, url, source, pub, summary, image = '' }) {
   return {
     title: title.replace(/\s+/g, ' ').trim(),
     url,
-    source: source || 'ニュース',
-    category: categorize(title),
+    source: source || (lang === 'en' ? 'News' : 'ニュース'),
+    category: categorize(title, lang),
     summary: cleanSummary,
-    image: /^https?:\/\//.test(image) ? image.replace(/^http:/, 'https:') : '',
     date: jst.toISOString().slice(0, 10),
     time: jst.toISOString().slice(11, 16),
     publishedAt: time.toISOString(),
   };
 }
 
-function parseFeed(xml, readFields) {
+function parseFeed(xml, readFields, lang) {
   const blocks = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
-  return blocks.map((block) => makeItem(readFields(block))).filter(Boolean);
+  return blocks.map((block) => makeItem(readFields(block), lang)).filter(Boolean);
 }
 
 // Bing のリンクは転送用なので、元記事の URL を取り出す。
@@ -131,36 +155,31 @@ function bingArticleUrl(link) {
   }
 }
 
-function parseBingNews(xml) {
+function parseBingNews(xml, lang) {
   return parseFeed(xml, (block) => ({
     title: decodeXml(xmlTag(block, 'title')),
     url: bingArticleUrl(decodeXml(xmlTag(block, 'link'))),
     source: decodeXml(xmlTag(block, 'News:Source')),
     pub: xmlTag(block, 'pubDate'),
     summary: xmlTag(block, 'description'),
-    image: decodeXml(xmlTag(block, 'News:Image')),
-  }));
+  }), lang);
 }
 
-function parseSimpleFeed(xml, source) {
+function parseSimpleFeed(xml, source, lang) {
   return parseFeed(xml, (block) => {
-    const description = xmlTag(block, 'description');
-    const enclosure = xmlTag(block, 'enclosure');
-    const enclosureUrl = (enclosure.match(/url=["']([^"']+)["']/i) || [])[1] || '';
     return {
       title: decodeXml(xmlTag(block, 'title')),
       url: decodeXml(xmlTag(block, 'link')),
       source,
       pub: xmlTag(block, 'pubDate') || xmlTag(block, 'dc:date'),
-      summary: description,
-      image: firstImage(description) || enclosureUrl,
+      summary: xmlTag(block, 'description'),
     };
-  });
+  }, lang);
 }
 
 function newestFirst(lists) {
   const seen = new Set();
-  const items = lists
+  return lists
     .flat()
     .sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1))
     .filter((it) => {
@@ -170,16 +189,6 @@ function newestFirst(lists) {
       return true;
     })
     .slice(0, NEWS_LIMIT);
-
-  // 同じ画像が複数の記事にあるときは、媒体のロゴなどなので表示しない。
-  const imageCount = new Map();
-  for (const it of items) {
-    if (it.image) imageCount.set(it.image, (imageCount.get(it.image) || 0) + 1);
-  }
-  for (const it of items) {
-    if (it.image && imageCount.get(it.image) > 1) it.image = '';
-  }
-  return items;
 }
 
 async function fetchText(url) {
@@ -194,10 +203,10 @@ async function fetchText(url) {
   }
 }
 
-async function fetchNews() {
+async function fetchNews(lang) {
   const feeds = [
-    ...BING_FEED_URLS.map((url) => fetchText(url).then(parseBingNews)),
-    ...EXTRA_FEEDS.map((f) => fetchText(f.url).then((xml) => parseSimpleFeed(xml, f.source))),
+    ...FEEDS[lang].bing.map((url) => fetchText(url).then((xml) => parseBingNews(xml, lang))),
+    ...FEEDS[lang].extra.map((f) => fetchText(f.url).then((xml) => parseSimpleFeed(xml, f.source, lang))),
   ];
   const settled = await Promise.allSettled(feeds);
   const lists = settled.filter((r) => r.status === 'fulfilled').map((r) => r.value);
@@ -206,44 +215,48 @@ async function fetchNews() {
   return items;
 }
 
-let newsCache = { at: 0, items: [] };
-let newsFailedAt = 0;
-let newsPending = null;
+// 言語ごとに、前回の結果と失敗した時刻を持つ。
+const state = {
+  ja: { at: 0, items: [], failedAt: 0, pending: null },
+  en: { at: 0, items: [], failedAt: 0, pending: null },
+};
 
-function newsPayload(stale) {
-  const payload = { ok: true, updatedAt: new Date(newsCache.at).toISOString(), items: newsCache.items };
+function newsPayload(s, stale) {
+  const payload = { ok: true, updatedAt: new Date(s.at).toISOString(), items: s.items };
   return stale ? { ...payload, stale: true } : payload;
 }
 
 // 取得できないときは、前回の結果があればそれを返す
-function lastNews() {
-  return newsCache.at ? newsPayload(true) : { ok: false, updatedAt: null, items: [] };
+function lastNews(s) {
+  return s.at ? newsPayload(s, true) : { ok: false, updatedAt: null, items: [] };
 }
 
-export async function getNews() {
-  if (newsCache.at && Date.now() - newsCache.at < NEWS_TTL_MS) return newsPayload();
-  if (newsFailedAt && Date.now() - newsFailedAt < RETRY_MS) return lastNews();
+export async function getNews(language) {
+  const lang = language === 'en' ? 'en' : 'ja';
+  const s = state[lang];
+  if (s.at && Date.now() - s.at < NEWS_TTL_MS) return newsPayload(s);
+  if (s.failedAt && Date.now() - s.failedAt < RETRY_MS) return lastNews(s);
 
-  if (!newsPending) {
-    newsPending = fetchNews()
+  if (!s.pending) {
+    s.pending = fetchNews(lang)
       .then((items) => {
-        newsCache = { at: Date.now(), items };
-        newsFailedAt = 0;
-        return items;
+        s.at = Date.now();
+        s.items = items;
+        s.failedAt = 0;
       })
       .catch((error) => {
-        newsFailedAt = Date.now();
+        s.failedAt = Date.now();
         throw error;
       })
       .finally(() => {
-        newsPending = null;
+        s.pending = null;
       });
   }
 
   try {
-    await newsPending;
-    return newsPayload();
+    await s.pending;
+    return newsPayload(s);
   } catch {
-    return lastNews();
+    return lastNews(s);
   }
 }

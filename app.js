@@ -1,4 +1,8 @@
-import {
+import * as DATA from './data.js';
+import { contentArt } from './art.js';
+import { isEn, localize, t } from './i18n.js';
+
+const {
   DEV_FALLBACK,
   DISCLAIMER,
   EDITORIAL_POLICY,
@@ -20,8 +24,9 @@ import {
   SKILLS,
   SOL_FALLBACK,
   SOURCES,
-} from './data.js';
-import { artText, contentArt } from './art.js';
+} = localize({ ...DATA });
+
+const ALL = t('すべて');
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -35,12 +40,17 @@ function esc(value) {
 
 const unique = (list) => [...new Set(list)];
 
+// 日付だけの文字列（2026-12-25）を、表示中の言語の書き方にする。
+const isoAsDate = (iso) => new Date(`${iso}T00:00:00Z`);
+
 function fmtDate(iso) {
+  if (isEn) return isoAsDate(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
   const [, m, d] = iso.split('-').map(Number);
   return `${m}月${d}日`;
 }
 
 function fmtDateLong(iso) {
+  if (isEn) return isoAsDate(iso).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
   const [y, m, d] = iso.split('-').map(Number);
   return `${y}年${m}月${d}日`;
 }
@@ -67,23 +77,27 @@ function fmtCapJpy(v) {
   return `¥${(n / 1e4).toFixed(1)}万`;
 }
 
+// 日本語版は円、英語版は米ドルで表示する。
+const CURRENCY = isEn ? 'usd' : 'jpy';
+const fmtPrice = (v) => (isEn ? fmtUsd(v) : fmtJpy(v));
+const fmtCap = (v) => (isEn ? fmtUsd(v) : fmtCapJpy(v));
+
 const pctClass = (v) => (Number(v) < 0 ? 'down' : Number(v) > 0 ? 'up' : 'flat');
 
 function nowLabel() {
-  return new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+  return new Date().toLocaleTimeString(isEn ? 'en-US' : 'ja-JP', { hour: isEn ? 'numeric' : '2-digit', minute: '2-digit' });
 }
 
-const extIcon =
-  '<span class="ext" aria-hidden="true">↗</span><span class="sr-only">（新しいタブで開く）</span>';
+const extIcon = `<span class="ext" aria-hidden="true">↗</span><span class="sr-only">${t('（新しいタブで開く）')}</span>`;
 
 /* ---------- 絞り込みタブ（件数つき） ---------- */
 
-function setupTabs(bar, values, items, field, onChange, initial = 'すべて') {
+function setupTabs(bar, values, items, field, onChange, initial = ALL) {
   let active = initial;
   const countFor = (v) =>
-    v === 'すべて' ? items.length : items.filter((it) => it[field] === v).length;
+    v === ALL ? items.length : items.filter((it) => it[field] === v).length;
 
-  const options = ['すべて', ...values];
+  const options = [ALL, ...values];
   bar.innerHTML = options
     .map((v) => {
       const safe = esc(v);
@@ -120,7 +134,7 @@ function setupTickerToggle() {
   if (!ticker || !btn) return;
   btn.addEventListener('click', () => {
     const paused = ticker.classList.toggle('is-paused');
-    btn.textContent = paused ? '流す' : '止める';
+    btn.textContent = t(paused ? '流す' : '止める');
   });
 }
 
@@ -128,20 +142,21 @@ function setupTickerToggle() {
 
 function paintSolBoard(data, liveInfo) {
   const change = Number(data.change24);
-  $('#sol-jpy').textContent = fmtJpy(data.jpy);
-  $('#sol-usd').textContent = `$${Number(data.usd).toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-  $('#sol-mcap').textContent = fmtCapJpy(data.mcapJpy);
+  const yen = fmtJpy(data.jpy);
+  const usd = fmtUsd(data.usd);
+  $('#sol-price').textContent = isEn ? usd : yen;
+  $('#sol-other').textContent = isEn ? yen : usd;
+  $('#sol-mcap').textContent = fmtCap(data.mcap);
 
   const pill = $('#sol-change');
   pill.textContent = fmtPct(change);
   pill.className = `change-pill ${pctClass(change)}`;
-  pill.setAttribute('aria-label', `24時間の変化率 ${fmtPct(change)}`);
+  pill.setAttribute('aria-label', t('24時間の変化率 {pct}', { pct: fmtPct(change) }));
 
   const status = $('#sol-status');
-  status.textContent = liveInfo ? `CoinGecko から ${liveInfo.time} に更新` : `参考値（${META.updated}時点）`;
+  status.textContent = liveInfo
+    ? t('CoinGecko から {time} に更新', { time: liveInfo.time })
+    : t('参考値（{date}時点）', { date: META.updated });
   status.classList.toggle('is-live', Boolean(liveInfo));
 
   if (data.spark) {
@@ -160,7 +175,11 @@ function paintSolBoard(data, liveInfo) {
 /* ---------- ニュース ---------- */
 
 function metaHtml(item, extra = '') {
-  const when = item.time ? `${fmtDate(item.date)} ${item.time}` : fmtDate(item.date);
+  // 日本語版は日本時間、英語版は見ている人の地域の時刻。
+  let when = item.time ? `${fmtDate(item.date)} ${item.time}` : fmtDate(item.date);
+  if (isEn && item.publishedAt) {
+    when = new Date(item.publishedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  }
   return `
     <div class="meta-row">
       ${extra}
@@ -170,39 +189,18 @@ function metaHtml(item, extra = '') {
     </div>`;
 }
 
-// 画像がない・読み込めないカードには、内容に合わせた自前のイメージ画像（art.js）を使う。
+// カードの絵は、内容に合わせて art.js が作る。外部の画像は読み込まない。
 const CATEGORY_ART = {
-  アップグレード: 'upgrade',
-  '決済・機関': 'finance',
-  開発者: 'dev',
-  プロダクト: 'product',
-  マーケット: 'market',
-  エコシステム: 'ecosystem',
+  [t('アップグレード')]: 'upgrade',
+  [t('決済・機関')]: 'finance',
+  [t('開発者')]: 'dev',
+  [t('プロダクト')]: 'product',
+  [t('マーケット')]: 'market',
+  [t('エコシステム')]: 'ecosystem',
 };
 
-function categoryArt(category) {
-  return CATEGORY_ART[category] || 'ecosystem';
-}
-
-function placeholderThumb(label, cls = 'thumb', kind = 'ecosystem', item = null) {
-  const text = String(label || 'NEWS').trim();
-  const art = contentArt(item || { title: text }, kind);
-  return `<span class="${cls} thumb-fallback" data-fallback="${esc(text)}" aria-hidden="true"><img src="${art}" alt="" loading="lazy" decoding="async" /></span>`;
-}
-
-function thumbHtml(item, cls = 'thumb', fallback = '', kind = 'ecosystem') {
-  const attrs = `data-fallback="${esc(fallback)}" data-fallback-kind="${esc(kind)}" data-art-text="${esc(
-    artText(item),
-  )}"`;
-  if (!item.image) {
-    return `<span class="${cls} thumb-fallback" ${attrs} aria-hidden="true"><img src="${contentArt(
-      item,
-      kind,
-    )}" alt="" loading="lazy" decoding="async" /></span>`;
-  }
-  return `<a class="${cls}" ${attrs} href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="${esc(
-    item.image,
-  )}" alt="" loading="lazy" decoding="async" /></a>`;
+function thumbHtml(item, kind = 'ecosystem', cls = 'thumb') {
+  return `<span class="${cls}" aria-hidden="true"><img src="${contentArt(item, kind)}" alt="" loading="lazy" decoding="async" /></span>`;
 }
 
 function fmtUsd(v) {
@@ -218,7 +216,7 @@ function fmtUsd(v) {
 function newsItemHtml(n) {
   return `
     <article class="news-item">
-      ${thumbHtml(n, 'thumb', n.source, categoryArt(n.category))}
+      ${thumbHtml(n, CATEGORY_ART[n.category])}
       ${metaHtml(n)}
       <h3><a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">${esc(n.title)} ${extIcon}</a></h3>
       ${n.summary ? `<p>${esc(n.summary)}</p>` : ''}
@@ -226,10 +224,10 @@ function newsItemHtml(n) {
 }
 
 let newsState = { items: NEWS, live: false, updatedAt: null, stale: false };
-let newsFilter = 'すべて';
+let newsFilter = ALL;
 
 function renderNews() {
-  const all = newsFilter === 'すべて';
+  const all = newsFilter === ALL;
   const items = [...newsState.items]
     .sort((a, b) => ((a.publishedAt || a.date) < (b.publishedAt || b.date) ? 1 : -1))
     .filter((n) => all || n.category === newsFilter);
@@ -239,24 +237,24 @@ function renderNews() {
   $('#news-featured').innerHTML = lead
     ? `
     <article class="lead">
-      ${thumbHtml(lead, 'thumb lead-thumb', lead.source, categoryArt(lead.category))}
-      ${metaHtml(lead, '<span class="tag tag-lead">注目</span>')}
+      ${thumbHtml(lead, CATEGORY_ART[lead.category], 'thumb lead-thumb')}
+      ${metaHtml(lead, `<span class="tag tag-lead">${t('注目')}</span>`)}
       <h3 class="lead-title"><a href="${esc(lead.url)}" target="_blank" rel="noopener noreferrer">${esc(lead.title)} ${extIcon}</a></h3>
       ${lead.summary ? `<p>${esc(lead.summary)}</p>` : ''}
-      <a class="entry-link" href="${esc(lead.url)}" target="_blank" rel="noopener noreferrer">元記事を読む ${extIcon}</a>
+      <a class="entry-link" href="${esc(lead.url)}" target="_blank" rel="noopener noreferrer">${t('元記事を読む')} ${extIcon}</a>
     </article>`
     : '';
 
   $('#news-list').innerHTML =
     rest.map(newsItemHtml).join('') ||
-    '<p class="empty">この条件のニュースはありません。「すべて」に戻すと全件を表示します。</p>';
+    `<p class="empty">${t('この条件のニュースはありません。「すべて」に戻すと全件を表示します。')}</p>`;
 
-  $('#news-count').textContent = all ? `全${items.length}本` : `${items.length}本`;
+  $('#news-count').textContent = t(all ? '全{n}本' : '{n}本', { n: items.length });
 }
 
 function syncNewsFilters() {
   const values = unique(newsState.items.map((n) => n.category));
-  if (!values.includes(newsFilter)) newsFilter = 'すべて';
+  if (!values.includes(newsFilter)) newsFilter = ALL;
   setupTabs(
     $('#news-filters'),
     values,
@@ -274,12 +272,12 @@ function syncNewsFilters() {
 function updatedLabel(iso, stale) {
   const at = new Date(iso);
   const sameDay = at.toDateString() === new Date().toDateString();
-  const text = at.toLocaleString('ja-JP', {
+  const text = at.toLocaleString(isEn ? 'en-US' : 'ja-JP', {
     ...(sameDay ? {} : { month: 'numeric', day: 'numeric' }),
-    hour: '2-digit',
+    hour: isEn ? 'numeric' : '2-digit',
     minute: '2-digit',
   });
-  return `${text} 更新${stale ? '（前回の結果）' : ''}`;
+  return t(stale ? '{time} 更新（前回の結果）' : '{time} 更新', { time: text });
 }
 
 function paintNewsStatus() {
@@ -287,7 +285,7 @@ function paintNewsStatus() {
   if (!status) return;
   status.textContent = newsState.live
     ? updatedLabel(newsState.updatedAt, newsState.stale)
-    : `参考情報（${META.updated}時点）`;
+    : t('参考情報（{date}時点）', { date: META.updated });
   status.classList.toggle('is-live', newsState.live && !newsState.stale);
 }
 
@@ -326,7 +324,9 @@ function isSameStory(a, b) {
 // 自動で集めた本数が16本に届かないときは、data.js のニュースから足す。
 function fillNews(items) {
   const out = [...items];
-  for (const item of [...NEWS].sort((a, b) => (a.date < b.date ? 1 : -1))) {
+  // 英語版では、日本語の記事につながる項目を足さない。
+  const extra = isEn ? NEWS.filter((n) => !/\/ja\/|\.jp\//.test(n.url)) : [...NEWS];
+  for (const item of extra.sort((a, b) => (a.date < b.date ? 1 : -1))) {
     if (out.length >= NEWS_TARGET) break;
     if (out.some((n) => isSameStory(n, item))) continue;
     out.push(item);
@@ -336,7 +336,7 @@ function fillNews(items) {
 
 async function loadNews() {
   try {
-    const res = await fetch('/api/news', { cache: 'no-store' });
+    const res = await fetch(isEn ? '/api/news?lang=en' : '/api/news', { cache: 'no-store' });
     if (!res.ok) return;
     const data = await res.json();
     if (!data || data.ok === false || !data.updatedAt || !Array.isArray(data.items) || !data.items.length) return;
@@ -356,8 +356,8 @@ async function loadNews() {
 
 /* ---------- 新規プロダクト ---------- */
 
-function renderProducts(filter = 'すべて') {
-  const items = PRODUCTS.filter((p) => filter === 'すべて' || p.category === filter).sort((a, b) =>
+function renderProducts(filter = ALL) {
+  const items = PRODUCTS.filter((p) => filter === ALL || p.category === filter).sort((a, b) =>
     a.date < b.date ? 1 : -1,
   );
   $('#product-grid').innerHTML =
@@ -365,32 +365,32 @@ function renderProducts(filter = 'すべて') {
       .map(
         (p) => `
       <article class="entry">
-        ${thumbHtml(p, 'thumb', p.category, 'product')}
+        ${thumbHtml(p, 'product')}
         <div class="meta-row">
           <span class="tag tag-cat">${esc(p.category)}</span>
           <time datetime="${esc(p.date)}">${fmtDate(p.date)}</time>
         </div>
         <h3>${esc(p.name)}</h3>
         <p>${esc(p.description)}</p>
-        <a class="entry-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">発表を見る ${extIcon}</a>
+        <a class="entry-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${t('発表を見る')} ${extIcon}</a>
       </article>`,
       )
       .join('') ||
-    '<p class="empty">この条件のプロダクトはありません。「すべて」に戻すと全件を表示します。</p>';
+    `<p class="empty">${t('この条件のプロダクトはありません。「すべて」に戻すと全件を表示します。')}</p>`;
 
-  $('#products-count').textContent = filter === 'すべて' ? `全${items.length}件` : `${items.length}件`;
+  $('#products-count').textContent = t(filter === ALL ? '全{n}件' : '{n}件', { n: items.length });
 }
 
 /* ---------- スキル・MCP ---------- */
 
 const tagClassByType = {
-  公式スキル: 'tag-official',
-  'MCPサーバー': 'tag-mcp',
-  エージェントキット: 'tag-kit',
+  [t('公式スキル')]: 'tag-official',
+  [t('MCPサーバー')]: 'tag-mcp',
+  [t('エージェントキット')]: 'tag-kit',
 };
 
-function renderSkills(filter = 'すべて') {
-  const items = SKILLS.filter((s) => filter === 'すべて' || s.type === filter);
+function renderSkills(filter = ALL) {
+  const items = SKILLS.filter((s) => filter === ALL || s.type === filter);
   $('#skill-grid').innerHTML =
     items
       .map((s) => {
@@ -404,17 +404,17 @@ function renderSkills(filter = 'すべて') {
         <p>${esc(s.description)}</p>
         ${
           s.install
-            ? `<div class="cmd"><code>${esc(s.install)}</code><button class="copy-btn" type="button" data-copy="${esc(s.install)}" aria-label="コマンドをコピー"><span>コピー</span></button></div>`
+            ? `<div class="cmd"><code>${esc(s.install)}</code><button class="copy-btn" type="button" data-copy="${esc(s.install)}" aria-label="${t('コマンドをコピー')}"><span>${t('コピー')}</span></button></div>`
             : ''
         }
         ${s.note ? `<p class="entry-note">${esc(s.note)}</p>` : ''}
-        <a class="entry-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">詳しく見る ${extIcon}</a>
+        <a class="entry-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${t('詳しく見る')} ${extIcon}</a>
       </article>`;
       })
       .join('') ||
-    '<p class="empty">この条件の項目はありません。「すべて」に戻すと全件を表示します。</p>';
+    `<p class="empty">${t('この条件の項目はありません。「すべて」に戻すと全件を表示します。')}</p>`;
 
-  $('#skills-count').textContent = filter === 'すべて' ? `全${items.length}件` : `${items.length}件`;
+  $('#skills-count').textContent = t(filter === ALL ? '全{n}件' : '{n}件', { n: items.length });
 }
 
 async function copyText(text) {
@@ -449,22 +449,22 @@ function setupCopyButtons() {
     if (!btn) return;
     const label = btn.querySelector('span');
     const ok = await copyText(btn.dataset.copy || '');
-    label.textContent = ok ? 'コピーしました' : 'コピーできません';
+    label.textContent = t(ok ? 'コピーしました' : 'コピーできません');
     btn.classList.toggle('is-done', ok);
     const sr = $('#sr-status');
     if (sr) {
       sr.textContent = '';
       setTimeout(() => {
-        sr.textContent = ok
-          ? 'コマンドをコピーしました。'
-          : 'コピーできませんでした。コマンドを選んで手動でコピーしてください。';
+        sr.textContent = t(
+          ok ? 'コマンドをコピーしました。' : 'コピーできませんでした。コマンドを選んで手動でコピーしてください。',
+        );
       }, 50);
     }
     clearTimeout(timers.get(btn));
     timers.set(
       btn,
       setTimeout(() => {
-        label.textContent = 'コピー';
+        label.textContent = t('コピー');
         btn.classList.remove('is-done');
       }, 1800),
     );
@@ -474,11 +474,11 @@ function setupCopyButtons() {
 /* ---------- ハッカソン ---------- */
 
 const awardClassByLevel = {
-  優勝: 'tag-award',
-  上位入賞: 'tag-cat',
-  トラック入賞: 'tag-official',
-  大学賞: 'tag-neutral',
-  公共財賞: 'tag-neutral',
+  [t('優勝')]: 'tag-award',
+  [t('上位入賞')]: 'tag-cat',
+  [t('トラック入賞')]: 'tag-official',
+  [t('大学賞')]: 'tag-neutral',
+  [t('公共財賞')]: 'tag-neutral',
 };
 
 function renderHackathons() {
@@ -488,26 +488,26 @@ function renderHackathons() {
     const shown = HACKATHON_PROJECTS.filter((p) => p.hackathon === h.id).length;
     return `
       <article class="entry hack">
-        ${thumbHtml(h, 'thumb', h.short || h.name, 'hackathon')}
+        ${thumbHtml(h.projects && !h.figure ? { ...h, figure: { value: h.projects.toLocaleString('en-US'), label: t('{name} の応募プロジェクト', { name: h.name }) } } : h, 'hackathon')}
         <div class="meta-row">
           <span class="tag tag-cat">${esc(h.edition)}</span>
-          ${h.announced ? `<time datetime="${esc(h.announced)}">${fmtDate(h.announced)} 発表</time>` : ''}
+          ${h.announced ? `<time datetime="${esc(h.announced)}">${t('{date} 発表', { date: fmtDate(h.announced) })}</time>` : ''}
         </div>
         <h3>${esc(h.name)}</h3>
-        <p class="hack-meta">${esc(h.dates)}・${esc(h.season)}</p>
+        <p class="hack-meta">${esc(h.dates)}${isEn ? ', ' : '・'}${esc(h.season)}</p>
         <p>${esc(h.summary)}</p>
         ${
           h.projects
             ? `<dl class="hack-stats">
-          <div><dt>応募プロジェクト</dt><dd>${h.projects.toLocaleString('en-US')}件</dd></div>
-          ${shown ? `<div><dt>このサイトで紹介</dt><dd>${shown}件</dd></div>` : ''}
+          <div><dt>${t('応募プロジェクト')}</dt><dd>${t('{n}件', { n: h.projects.toLocaleString('en-US') })}</dd></div>
+          ${shown ? `<div><dt>${t('このサイトで紹介')}</dt><dd>${t('{n}件', { n: shown })}</dd></div>` : ''}
         </dl>`
             : ''
         }
-        ${h.prize ? `<p class="hack-meta">賞金: ${esc(h.prize)}</p>` : ''}
+        ${h.prize ? `<p class="hack-meta">${t('賞金:')} ${esc(h.prize)}</p>` : ''}
         <div class="entry-links">
-          <a class="entry-link" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer">公式ページ ${extIcon}</a>
-          ${h.resultsUrl ? `<a class="entry-link" href="${esc(h.resultsUrl)}" target="_blank" rel="noopener noreferrer">受賞者の発表 ${extIcon}</a>` : ''}
+          <a class="entry-link" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer">${t('公式ページ')} ${extIcon}</a>
+          ${h.resultsUrl ? `<a class="entry-link" href="${esc(h.resultsUrl)}" target="_blank" rel="noopener noreferrer">${t('受賞者の発表')} ${extIcon}</a>` : ''}
         </div>
       </article>`;
   }).join('');
@@ -517,7 +517,7 @@ function renderHackathons() {
     const tagClass = awardClassByLevel[p.award] || 'tag-neutral';
     return `
       <article class="entry">
-        ${thumbHtml(p, 'thumb', p.name, 'hackathon')}
+        ${thumbHtml(p, 'hackathon')}
         <div class="meta-row">
           <span class="tag ${tagClass}">${esc(p.award)}</span>
           <span class="tag tag-neutral">${esc(p.category)}</span>
@@ -525,16 +525,16 @@ function renderHackathons() {
         </div>
         <h3>${esc(p.name)}</h3>
         <p>${esc(p.description)}</p>
-        <p class="entry-note">${esc(p.awardLabel)}${p.prize ? `・賞金 ${esc(p.prize)}` : ''}</p>
+        <p class="entry-note">${esc(p.awardLabel)}${p.prize ? esc(t('・賞金 {prize}', { prize: p.prize })) : ''}</p>
         <div class="entry-links">
-          ${p.site ? `<a class="entry-link" href="${esc(p.site)}" target="_blank" rel="noopener noreferrer">公式サイト ${extIcon}</a>` : ''}
-          ${p.repo ? `<a class="entry-link" href="${esc(p.repo)}" target="_blank" rel="noopener noreferrer">GitHub リポジトリ ${extIcon}</a>` : ''}
-          <a class="entry-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">紹介ページ ${extIcon}</a>
+          ${p.site ? `<a class="entry-link" href="${esc(p.site)}" target="_blank" rel="noopener noreferrer">${t('公式サイト')} ${extIcon}</a>` : ''}
+          ${p.repo ? `<a class="entry-link" href="${esc(p.repo)}" target="_blank" rel="noopener noreferrer">${t('GitHub リポジトリ')} ${extIcon}</a>` : ''}
+          <a class="entry-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${t('紹介ページ')} ${extIcon}</a>
         </div>
       </article>`;
   }).join('');
 
-  $('#hackathons-count').textContent = `入賞作 ${HACKATHON_PROJECTS.length}件`;
+  $('#hackathons-count').textContent = t('入賞作 {n}件', { n: HACKATHON_PROJECTS.length });
 }
 
 /* ---------- ミームコイン ---------- */
@@ -585,8 +585,8 @@ function tradeLinksHtml(coin) {
   if (!coin.mint) return '';
   const m = encodeURIComponent(coin.mint);
   const links = [
-    [`https://jup.ag/swap/SOL-${m}`, `${coin.symbol} を取引`],
-    [`https://dexscreener.com/solana/${m}`, 'チャート'],
+    [`https://jup.ag/swap/SOL-${m}`, t('{symbol} を取引', { symbol: coin.symbol })],
+    [`https://dexscreener.com/solana/${m}`, t('チャート')],
     [`https://pump.fun/coin/${m}`, 'pump.fun'],
   ];
   return `<div class="meme-links">${links
@@ -603,7 +603,7 @@ function renderMemeCards(live, time = '') {
     return `
       <article class="meme-card">
         <div class="meme-head">
-          ${c.image ? `<img class="coin-logo" data-letter="${esc(c.symbol.slice(0, 2))}" src="${esc(c.image)}" alt="" width="36" height="36" loading="lazy" decoding="async" />` : `<span class="coin-logo coin-logo-fallback">${esc(c.symbol.slice(0, 2))}</span>`}
+          <span class="coin-logo coin-logo-fallback" aria-hidden="true">${esc(c.symbol.slice(0, 2))}</span>
           <div>
             <h3>${esc(c.name)}</h3>
             <span class="sym">$${esc(c.symbol)}</span>
@@ -611,13 +611,13 @@ function renderMemeCards(live, time = '') {
         </div>
         <div class="meme-chart">${sparkSvg(c.spark, c.id)}</div>
         <div class="meme-price">
-          <span class="meme-jpy">${fmtJpy(c.jpy)}</span>
+          <span class="meme-jpy">${fmtPrice(c.price)}</span>
           <span class="change-pill ${pctClass(c.change24)}">${fmtPct(c.change24)}</span>
-          <span class="meme-change-label">24時間</span>
+          <span class="meme-change-label">${t('24時間')}</span>
         </div>
         <dl class="meme-facts">
-          <div><dt>時価総額</dt><dd>${fmtCapJpy(c.mcapJpy)}</dd></div>
-          <div><dt>7日</dt><dd class="${week === null ? '' : pctClass(week)}">${week === null ? '—' : fmtPct(week)}</dd></div>
+          <div><dt>${t('時価総額')}</dt><dd>${fmtCap(c.mcap)}</dd></div>
+          <div><dt>${t('7日')}</dt><dd class="${week === null ? '' : pctClass(week)}">${week === null ? '—' : fmtPct(week)}</dd></div>
         </dl>
         ${tradeLinksHtml(c)}
       </article>`;
@@ -625,15 +625,15 @@ function renderMemeCards(live, time = '') {
 
   const status = $('#meme-status');
   status.textContent = live
-    ? `CoinGecko から ${time} に更新（円換算・チャートは7日）`
-    : `参考値（${META.updated}時点・円換算）`;
+    ? t('CoinGecko から {time} に更新（円換算・チャートは7日）', { time })
+    : t('参考値（{date}時点・円換算）', { date: META.updated });
   status.classList.toggle('is-live', Boolean(live));
 }
 
 function renderMemeTools() {
   $('#meme-tools').innerHTML = MEME_TOOLS.map(
-    (t) =>
-      `<a class="tool-link" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${esc(t.label)} ${extIcon}</a>`,
+    (tool) =>
+      `<a class="tool-link" href="${esc(tool.url)}" target="_blank" rel="noopener noreferrer">${esc(tool.label)} ${extIcon}</a>`,
   ).join('');
 }
 
@@ -647,41 +647,39 @@ function renderMemeWatch() {
         </div>
         <h3>${esc(m.name)} <span class="sym">$${esc(m.ticker)}</span></h3>
         <p>${esc(m.description)}</p>
-        <a class="entry-link" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">出典を見る ${extIcon}</a>
+        <a class="entry-link" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${t('出典を見る')} ${extIcon}</a>
       </article>`,
   ).join('');
 
   const status = $('#meme-watch-status');
-  if (status) status.textContent = '参考情報（2026年12月16日〜20日の発表から）';
+  if (status) status.textContent = t('参考情報（2026年12月16日〜20日の発表から）');
   renderMemeTools();
 }
 
 function renderTrendingMemes(items) {
   if (!Array.isArray(items) || !items.length) return;
   $('#meme-watch').innerHTML = items
-    .map((t) => {
+    .map((c) => {
       const links = [
-        t.mint ? [`https://jup.ag/swap/SOL-${encodeURIComponent(t.mint)}`, `${t.symbol} を取引`] : null,
-        t.pool ? [`https://dexscreener.com/solana/${encodeURIComponent(t.pool)}`, 'チャート'] : null,
+        c.mint ? [`https://jup.ag/swap/SOL-${encodeURIComponent(c.mint)}`, t('{symbol} を取引', { symbol: c.symbol })] : null,
+        c.pool ? [`https://dexscreener.com/solana/${encodeURIComponent(c.pool)}`, t('チャート')] : null,
       ].filter(Boolean);
       const facts = [
-        `価格 ${fmtUsd(t.priceUsd)}`,
-        `24時間 ${fmtPct(t.change24)}`,
-        t.marketCapUsd ? `時価総額 ${fmtUsd(t.marketCapUsd)}` : '',
-        t.volume24 ? `出来高 ${fmtUsd(t.volume24)}` : '',
+        t('価格 {v}', { v: fmtUsd(c.priceUsd) }),
+        t('24時間 {v}', { v: fmtPct(c.change24) }),
+        c.marketCapUsd ? t('時価総額 {v}', { v: fmtUsd(c.marketCapUsd) }) : '',
+        c.volume24 ? t('出来高 {v}', { v: fmtUsd(c.volume24) }) : '',
       ].filter(Boolean);
-      const sym = String(t.symbol || '?');
-      const logo = t.image
-        ? `<img class="coin-logo" data-letter="${esc(sym.slice(0, 2))}" src="${esc(t.image)}" alt="" width="30" height="30" loading="lazy" decoding="async" />`
-        : `<span class="coin-logo coin-logo-fallback">${esc(sym.slice(0, 2))}</span>`;
+      const sym = String(c.symbol || '?');
+      const logo = `<span class="coin-logo coin-logo-fallback" aria-hidden="true">${esc(sym.slice(0, 2))}</span>`;
       return `
       <article class="entry">
         <div class="meta-row">
-          <span class="tag tag-cat">トレンド</span>
-          ${t.createdAt ? `<span class="src">${esc(String(t.createdAt).slice(0, 10))} 作成</span>` : ''}
+          <span class="tag tag-cat">${t('トレンド')}</span>
+          ${c.createdAt ? `<span class="src">${esc(t('{date} 作成', { date: String(c.createdAt).slice(0, 10) }))}</span>` : ''}
         </div>
-        <h3 class="trend-name">${logo}<span>${esc(t.symbol)} <span class="sym">${esc(t.pair)}</span></span></h3>
-        <p>${esc(facts.join('・'))}</p>
+        <h3 class="trend-name">${logo}<span>${esc(c.symbol)} <span class="sym">${esc(c.pair)}</span></span></h3>
+        <p>${esc(facts.join(isEn ? ', ' : '・'))}</p>
         <div class="entry-links">
           ${links
             .map(
@@ -693,7 +691,7 @@ function renderTrendingMemes(items) {
       </article>`;
     })
     .join('');
-  $('#meme-watch-status').textContent = 'Solana のトレンドトークン・自動取得';
+  $('#meme-watch-status').textContent = t('Solana のトレンドトークン・自動取得');
   renderMemeTools();
 }
 
@@ -712,9 +710,9 @@ function renderLiveProducts(items) {
     .map(
       (p) => `
       <article class="entry">
-        ${thumbHtml(p, 'thumb', p.source, 'product')}
+        ${thumbHtml(p, 'product')}
         <div class="meta-row">
-          <span class="tag tag-official">ローンチ</span>
+          <span class="tag tag-official">${t('ローンチ')}</span>
           <time datetime="${esc(p.date)}">${fmtDate(p.date)}</time>
           <span class="src">${esc(p.source)}</span>
         </div>
@@ -725,7 +723,7 @@ function renderLiveProducts(items) {
     .join('');
   head.hidden = false;
   grid.hidden = false;
-  $('#product-live-status').textContent = `${items.length}件・記事から自動抽出`;
+  $('#product-live-status').textContent = t('{n}件・記事から自動抽出', { n: items.length });
 }
 
 function renderLiveSkills(items) {
@@ -744,7 +742,7 @@ function renderLiveSkills(items) {
   grid.innerHTML = fresh
     .map((s) => {
       const topics = (Array.isArray(s.topics) ? s.topics : []).slice(0, 4);
-      const updated = s.updatedAt ? `${daysAgo(s.updatedAt)}に更新` : '';
+      const updated = s.updatedAt ? t('{when}に更新', { when: daysAgo(s.updatedAt) }) : '';
       const facts = [
         `★ ${Number(s.stars).toLocaleString('en-US')}`,
         s.language ? esc(s.language) : '',
@@ -755,14 +753,14 @@ function renderLiveSkills(items) {
       return `
       <article class="entry">
         <div class="meta-row">
-          <span class="tag ${s.type === 'MCPサーバー' ? 'tag-mcp' : 'tag-official'}">${esc(s.type)}</span>
+          <span class="tag ${s.type === 'MCPサーバー' ? 'tag-mcp' : 'tag-official'}">${esc(t(s.type))}</span>
           <span class="src">${facts}</span>
         </div>
         <h3><a class="entry-title-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)} ${extIcon}</a></h3>
         ${s.description ? `<p>${esc(s.description)}</p>` : ''}
         ${
           topics.length
-            ? `<p class="entry-note">${topics.map((t) => `#${esc(t)}`).join(' ')}</p>`
+            ? `<p class="entry-note">${topics.map((topic) => `#${esc(topic)}`).join(' ')}</p>`
             : ''
         }
       </article>`;
@@ -770,18 +768,18 @@ function renderLiveSkills(items) {
     .join('');
   head.hidden = false;
   grid.hidden = false;
-  $('#skill-live-status').textContent = `Solana 関連のみ・GitHub の新着と人気順・${fresh.length}件`;
+  $('#skill-live-status').textContent = t('Solana 関連のみ・GitHub の新着と人気順・{n}件', { n: fresh.length });
 }
 
 function daysAgo(iso) {
-  const t = new Date(`${iso}T00:00:00Z`).getTime();
-  if (Number.isNaN(t)) return '';
-  const days = Math.floor((Date.now() - t) / 86400000);
-  if (days <= 0) return '今日';
-  if (days === 1) return '昨日';
-  if (days < 30) return `${days}日前`;
-  if (days < 365) return `${Math.floor(days / 30)}か月前`;
-  return `${Math.floor(days / 365)}年前`;
+  const at = new Date(`${iso}T00:00:00Z`).getTime();
+  if (Number.isNaN(at)) return '';
+  const days = Math.floor((Date.now() - at) / 86400000);
+  if (days <= 0) return t('今日');
+  if (days === 1) return t('昨日');
+  if (days < 30) return t('{n}日前', { n: days });
+  if (days < 365) return t('{n}か月前', { n: Math.floor(days / 30) });
+  return t('{n}年前', { n: Math.floor(days / 365) });
 }
 
 function renderLiveHackathons(items) {
@@ -796,21 +794,21 @@ function renderLiveHackathons(items) {
   grid.innerHTML = items
     .map((h) => {
       const dateText = h.start
-        ? `${fmtDate(h.start.slice(0, 10))}${h.deadline ? `〜${fmtDate(h.deadline.slice(0, 10))}` : ''}`
+        ? `${fmtDate(h.start.slice(0, 10))}${h.deadline ? `${isEn ? ' to ' : '〜'}${fmtDate(h.deadline.slice(0, 10))}` : ''}`
         : '';
       const money = h.prizeUsd
-        ? `賞金 $${Number(h.prizeUsd).toLocaleString('en-US')}`
+        ? t('賞金 {v}', { v: `$${Number(h.prizeUsd).toLocaleString('en-US')}` })
         : h.status === 'funding' && h.goalUsd
-          ? `賞金目標 $${Number(h.goalUsd).toLocaleString('en-US')} を募集中`
+          ? t('賞金目標 {v} を募集中', { v: `$${Number(h.goalUsd).toLocaleString('en-US')}` })
           : '';
       const deadlineMs = h.deadline ? new Date(h.deadline).getTime() : 0;
       const daysLeft = deadlineMs > Date.now() ? Math.ceil((deadlineMs - Date.now()) / 86400000) : 0;
       return `
       <article class="entry">
-        ${thumbHtml(h, 'thumb', h.title, 'hackathon')}
+        ${thumbHtml({ name: h.title, description: h.description }, 'hackathon')}
         <div class="meta-row">
-          <span class="tag ${h.status === 'completed' ? 'tag-neutral' : 'tag-award'}">${esc(h.statusLabel)}</span>
-          ${daysLeft ? `<span class="tag tag-official">締切まであと${daysLeft}日</span>` : ''}
+          <span class="tag ${h.status === 'completed' ? 'tag-neutral' : 'tag-award'}">${esc(t(h.statusLabel))}</span>
+          ${daysLeft ? `<span class="tag tag-official">${t('締切まであと{n}日', { n: daysLeft })}</span>` : ''}
           ${dateText ? `<time datetime="${esc((h.start || h.deadline).slice(0, 10))}">${esc(dateText)}</time>` : ''}
         </div>
         <h3><a class="entry-title-link" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer">${esc(h.title)} ${extIcon}</a></h3>
@@ -821,23 +819,28 @@ function renderLiveHackathons(items) {
     .join('');
   head.hidden = false;
   grid.hidden = false;
-  $('#hackathon-live-status').textContent = 'hackathons.solana.com から自動取得';
+  $('#hackathon-live-status').textContent = t('hackathons.solana.com から自動取得');
 }
 
 /* ---------- いまのソラナ（指標） ---------- */
 
 const PULSE_METRICS = [
-  ['tvl', '預かり資産（TVL）', 'DeFi のアプリに預けられている資産の合計'],
-  ['stables', 'ステーブルコイン', 'Solana の上で発行されている残高'],
-  ['dex', 'DEX の取引高', '分散型取引所での直近24時間の売買額'],
-  ['fees', '手数料', '利用者がアプリとチェーンに払った直近24時間の額'],
+  ['tvl', t('預かり資産（TVL）'), t('DeFi のアプリに預けられている資産の合計')],
+  ['stables', t('ステーブルコイン'), t('Solana の上で発行されている残高')],
+  ['dex', t('DEX の取引高'), t('分散型取引所での直近24時間の売買額')],
+  ['fees', t('手数料'), t('利用者がアプリとチェーンに払った直近24時間の額')],
 ];
-const CHANGE_BASIS = { 'week-ago': '7日前より', 'week-over-week': '前の週より' };
+const CHANGE_BASIS = { 'week-ago': t('7日前より'), 'week-over-week': t('前の週より') };
 
-// 金額を日本語の単位で表す。数字と単位は大きさを変えて表示するので分けて返す。
+// 金額を、日本語は億・万、英語は billion・million で表す。数字と単位は大きさを変えて表示するので分けて返す。
 function usdParts(v) {
   const n = Number(v);
   if (!Number.isFinite(n)) return ['—', ''];
+  if (isEn) {
+    if (n >= 1e9) return [`$${(n / 1e9).toFixed(2)}`, ' billion'];
+    if (n >= 1e6) return [`$${(n / 1e6).toFixed(1)}`, ' million'];
+    return [`$${Math.round(n).toLocaleString('en-US')}`, ''];
+  }
   if (n >= 1e8) return [(n / 1e8).toFixed(1), '億ドル'];
   if (n >= 1e4) return [Math.round(n / 1e4).toLocaleString('en-US'), '万ドル'];
   return [Math.round(n).toLocaleString('en-US'), 'ドル'];
@@ -858,13 +861,13 @@ function renderPulse(chain) {
   $('#pulse-grid').innerHTML = PULSE_METRICS.map(([key, label, about]) => {
     const m = chain[key];
     if (!m) {
-      return `<div class="pulse-item"><p class="fact-label">${label}</p><p class="pulse-value">—</p><p class="fact-note">いまは取得できていません。</p></div>`;
+      return `<div class="pulse-item"><p class="fact-label">${label}</p><p class="pulse-value">—</p><p class="fact-note">${t('いまは取得できていません。')}</p></div>`;
     }
     const [num, unit] = usdParts(m.usd);
     const change = Number.isFinite(m.change)
-      ? `<p class="pulse-change ${pctClass(m.change)}">${CHANGE_BASIS[m.basis] || ''} ${fmtPct(m.change)}</p>`
+      ? `<p class="pulse-change ${pctClass(m.change)}">${isEn ? `${fmtPct(m.change)} ${CHANGE_BASIS[m.basis] || ''}` : `${CHANGE_BASIS[m.basis] || ''} ${fmtPct(m.change)}`}</p>`
       : '';
-    const top = Array.isArray(m.top) && m.top.length ? `<br />多い順：${m.top.map(esc).join('、')}` : '';
+    const top = Array.isArray(m.top) && m.top.length ? `<br />${t('多い順：')}${m.top.map(esc).join(isEn ? ', ' : '、')}` : '';
     return `
       <div class="pulse-item">
         <p class="fact-label">${label}</p>
@@ -885,7 +888,7 @@ function renderPulse(chain) {
   const incident = Array.isArray(st.incidents) && st.incidents[0];
   health.className = st.indicator === 'none' ? 'is-ok' : 'is-warn';
   health.innerHTML =
-    esc(st.label) +
+    esc(t(st.label)) +
     (incident && incident.url
       ? `<br /><a class="entry-link" href="${esc(incident.url)}" target="_blank" rel="noopener noreferrer">${esc(incident.name)} ${extIcon}</a>`
       : '');
@@ -894,9 +897,9 @@ function renderPulse(chain) {
 /* ---------- 開発の動き（提案とバリデーター用ソフト） ---------- */
 
 function isoDay(iso) {
-  // 日本時間の日付にする。
-  const t = new Date(iso).getTime();
-  return Number.isNaN(t) ? '' : new Date(t + 9 * 3600000).toISOString().slice(0, 10);
+  // 日本語版は日本時間、英語版は世界時の日付にする。
+  const at = new Date(iso).getTime();
+  return Number.isNaN(at) ? '' : new Date(at + (isEn ? 0 : 9 * 3600000)).toISOString().slice(0, 10);
 }
 
 function renderDev(dev) {
@@ -905,19 +908,19 @@ function renderDev(dev) {
     simds
       .map((s) => {
         const day = isoDay(s.updatedAt);
-        const note = s.note || SIMD_NOTES[s.number] || '';
+        const note = s.note ? t(s.note) : SIMD_NOTES[s.number] || '';
         const link = `<a class="entry-title-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)} ${extIcon}</a>`;
         return `
       <article class="entry dev-item">
         <div class="meta-row">
           <span class="tag tag-mcp">${esc(s.simd)}</span>
-          ${s.isNew ? '<span class="tag tag-official">新しい提案</span>' : ''}
-          ${day ? `<time datetime="${day}">${fmtDate(day)}に更新</time>` : ''}
+          ${s.isNew ? `<span class="tag tag-official">${t('新しい提案')}</span>` : ''}
+          ${day ? `<time datetime="${day}">${t('{when}に更新', { when: fmtDate(day) })}</time>` : ''}
         </div>
         ${note ? `<p class="dev-note">${esc(note)}</p><h4 class="dev-title">${link}</h4>` : `<h4 class="dev-title is-main">${link}</h4>`}
       </article>`;
       })
-      .join('') || '<p class="empty">いまは取得できていません。</p>';
+      .join('') || `<p class="empty">${t('いまは取得できていません。')}</p>`;
 
   const releases = Array.isArray(dev.releases) ? dev.releases : [];
   $('#dev-releases').innerHTML =
@@ -927,13 +930,13 @@ function renderDev(dev) {
         return `
       <article class="entry dev-release">
         <div class="meta-row">
-          <span class="tag ${r.channel === '安定版' ? 'tag-official' : 'tag-neutral'}">${esc(r.channel)}</span>
+          <span class="tag ${t(r.channel) === t('安定版') ? 'tag-official' : 'tag-neutral'}">${esc(t(r.channel))}</span>
           ${day ? `<time datetime="${day}">${fmtDate(day)}</time>` : ''}
         </div>
         <h4><a class="entry-title-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.client)} <span class="dev-tag">${esc(r.tag)}</span> ${extIcon}</a></h4>
       </article>`;
       })
-      .join('') || '<p class="empty">いまは取得できていません。</p>';
+      .join('') || `<p class="empty">${t('いまは取得できていません。')}</p>`;
 }
 
 // 指標と開発の動きは、取得できたときだけ描き直す。取れないときは前の表示を残す。
@@ -960,8 +963,8 @@ const LIVE_SECTIONS = [
 function paintSectionStatus(id, info) {
   const status = document.getElementById(id);
   if (!status || !status.textContent) return;
-  if (info.updatedAt) status.textContent += `・${updatedLabel(info.updatedAt, info.stale)}`;
-  else if (info.snapshotDate) status.textContent += `・予備の一覧（${fmtDate(info.snapshotDate)}時点）`;
+  if (info.updatedAt) status.textContent += `${isEn ? '. ' : '・'}${updatedLabel(info.updatedAt, info.stale)}`;
+  else if (info.snapshotDate) status.textContent += t('・予備の一覧（{date}時点）', { date: fmtDate(info.snapshotDate) });
   status.classList.toggle('is-live', Boolean(info.updatedAt) && !info.stale);
 }
 
@@ -982,8 +985,8 @@ async function loadUpdates() {
       }
     }
     const info = data.sections || {};
-    paintBoard('pulse-status', 'DefiLlama・Solana Status から自動取得', info.chain, renderPulse, data.chain);
-    paintBoard('dev-status', 'GitHub から自動取得', info.dev, renderDev, data.dev);
+    paintBoard('pulse-status', t('DefiLlama・Solana Status から自動取得'), info.chain, renderPulse, data.chain);
+    paintBoard('dev-status', t('GitHub から自動取得'), info.dev, renderDev, data.dev);
   } catch {
     // 取得できないときは、前回表示した内容をそのまま残す
   }
@@ -1009,10 +1012,10 @@ function renderAbout() {
   }
 
   const disclaimer = $('#disclaimer-list');
-  if (disclaimer) disclaimer.innerHTML = DISCLAIMER.map((t) => `<li>${esc(t)}</li>`).join('');
+  if (disclaimer) disclaimer.innerHTML = DISCLAIMER.map((text) => `<li>${esc(text)}</li>`).join('');
 
   const privacy = $('#privacy-list');
-  if (privacy) privacy.innerHTML = PRIVACY.map((t) => `<li>${esc(t)}</li>`).join('');
+  if (privacy) privacy.innerHTML = PRIVACY.map((text) => `<li>${esc(text)}</li>`).join('');
 
   const history = $('#history-list');
   if (history) {
@@ -1041,7 +1044,7 @@ async function loadLive() {
         'https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=jpy,usd&include_24hr_change=true&include_market_cap=true',
       ),
       fetch(
-        `https://api.coingecko.com/api/v3/coins/markets?vs_currency=jpy&ids=solana,${ids}&order=market_cap_desc&sparkline=true&price_change_percentage=24h`,
+        `https://api.coingecko.com/api/v3/coins/markets?vs_currency=${CURRENCY}&ids=solana,${ids}&order=market_cap_desc&sparkline=true&price_change_percentage=24h`,
       ),
     ]);
     if (!solRes.ok || !memesRes.ok) return;
@@ -1057,7 +1060,7 @@ async function loadLive() {
         jpy: sol.jpy,
         usd: sol.usd,
         change24: sol.usd_24h_change,
-        mcapJpy: sol.jpy_market_cap,
+        mcap: sol[`${CURRENCY}_market_cap`],
         spark: solMarket && solMarket.sparkline_in_7d ? solMarket.sparkline_in_7d.price : null,
       },
       { time },
@@ -1067,12 +1070,11 @@ async function loadLive() {
     for (const m of markets) {
       const target = MEME_COINS.find((c) => c.id === m.id);
       if (!target || typeof m.current_price !== 'number') continue;
-      target.jpy = m.current_price;
+      target.price = m.current_price;
       if (typeof m.price_change_percentage_24h === 'number') {
         target.change24 = m.price_change_percentage_24h;
       }
-      if (typeof m.market_cap === 'number') target.mcapJpy = m.market_cap;
-      if (m.image) target.image = m.image;
+      if (typeof m.market_cap === 'number') target.mcap = m.market_cap;
       if (m.sparkline_in_7d && Array.isArray(m.sparkline_in_7d.price)) {
         target.spark = m.sparkline_in_7d.price;
       }
@@ -1102,8 +1104,12 @@ function paintEpoch(info) {
   if (!Number.isFinite(index) || !(total > 0)) return;
   const ratio = Math.min(1, Math.max(0, index / total));
   const hours = ((total - index) * SLOT_MS) / 3600000;
-  const left = hours >= 1 ? `約${Math.round(hours)}時間` : `約${Math.max(1, Math.round(hours * 60))}分`;
-  $('#pulse-epoch').textContent = `${info.epoch}（${Math.floor(ratio * 100)}% 経過・次まで${left}）`;
+  const left = hours >= 1 ? t('約{n}時間', { n: Math.round(hours) }) : t('約{n}分', { n: Math.max(1, Math.round(hours * 60)) });
+  $('#pulse-epoch').textContent = t('{epoch}（{pct}% 経過・次まで{left}）', {
+    epoch: info.epoch,
+    pct: Math.floor(ratio * 100),
+    left,
+  });
   $('#pulse-epoch-bar').style.width = `${(ratio * 100).toFixed(1)}%`;
 }
 
@@ -1119,7 +1125,7 @@ async function loadSpeed(endpoint) {
     const sample = ((await res.json()).result || [])[0];
     const tps = sample && Number(sample.numNonVoteTransactions) / Number(sample.samplePeriodSecs);
     if (!Number.isFinite(tps) || tps <= 0) return;
-    $('#pulse-tps').textContent = `1秒に約${Math.round(tps).toLocaleString('en-US')}件（投票を除く）`;
+    $('#pulse-tps').textContent = t('1秒に約{n}件（投票を除く）', { n: Math.round(tps).toLocaleString('en-US') });
   } catch {
     // 取得できないときは、前の表示のままにする
   }
@@ -1205,54 +1211,44 @@ function setupScrollUi() {
   update();
 }
 
+/* ---------- 言語の切り替え ---------- */
+
+// 選んだ言語を覚え、いま見ている欄を保ったまま移る。
+function setupLangSwitch() {
+  for (const link of $$('.lang-switch a')) {
+    link.addEventListener('click', () => {
+      try {
+        localStorage.setItem('lang', link.hreflang);
+      } catch {
+        // 保存できない設定でも、移動はできる
+      }
+      link.href = link.href.split('#')[0] + location.hash;
+    });
+  }
+}
+
 function init() {
   $('#meta-updated').textContent = META.updated;
 
   renderTicker();
   setupTickerToggle();
-  paintSolBoard(SOL_FALLBACK, null);
+  setupLangSwitch();
+  // data.js の参考値は円なので、英語版では同じ日の SOL の円・ドル価格の比で米ドルにする。
+  const rate = isEn ? SOL_FALLBACK.usd / SOL_FALLBACK.jpy : 1;
+  for (const coin of MEME_COINS) {
+    coin.price = coin.jpy * rate;
+    coin.mcap = coin.mcapJpy * rate;
+  }
+  paintSolBoard({ ...SOL_FALLBACK, mcap: SOL_FALLBACK.mcapJpy * rate }, null);
 
   renderPulse(PULSE_FALLBACK.chain);
-  $('#pulse-status').textContent = `参考値（${fmtDate(PULSE_FALLBACK.date)}時点）`;
+  $('#pulse-status').textContent = t('参考値（{date}時点）', { date: fmtDate(PULSE_FALLBACK.date) });
   renderDev(DEV_FALLBACK.dev);
-  $('#dev-status').textContent = `参考情報（${fmtDate(DEV_FALLBACK.date)}時点）`;
+  $('#dev-status').textContent = t('参考情報（{date}時点）', { date: fmtDate(DEV_FALLBACK.date) });
 
   syncNewsFilters();
   renderNews();
   paintNewsStatus();
-
-  const onImageError = (event) => {
-    const img = event.target;
-    if (!img || img.tagName !== 'IMG') return;
-    if (img.classList.contains('coin-logo')) {
-      const span = document.createElement('span');
-      span.className = 'coin-logo coin-logo-fallback';
-      span.textContent = img.dataset.letter || '?';
-      img.replaceWith(span);
-      return;
-    }
-    const thumb = img.closest && img.closest('.thumb');
-    if (thumb) {
-      const art = contentArt(
-        { title: thumb.dataset.artText || thumb.dataset.fallback || '' },
-        thumb.dataset.fallbackKind || 'ecosystem',
-      );
-      // 画像が読み込めないときは、内容に合わせた自前のイメージ画像に差し替える。
-      if (!img.dataset.fallbackApplied) {
-        img.dataset.fallbackApplied = '1';
-        img.src = art;
-        return;
-      }
-      const box = document.createElement('span');
-      box.className = `${thumb.classList.contains('lead-thumb') ? 'thumb lead-thumb' : 'thumb'} thumb-fallback`;
-      box.innerHTML = `<img src="${art}" alt="" />`;
-      thumb.replaceWith(box);
-    }
-  };
-  for (const sel of ['#news-featured', '#news-list', '#product-grid', '#product-live', '#hackathon-list', '#hackathon-grid', '#hackathon-live', '#meme-grid', '#meme-watch']) {
-    const box = $(sel);
-    if (box) box.addEventListener('error', onImageError, true);
-  }
 
   setupTabs(
     $('#product-filters'),

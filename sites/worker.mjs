@@ -8,8 +8,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const { pathname } = url;
+    if (pathname === '/en') {
+      return Response.redirect(`${url.origin}/en/`, 301);
+    }
     if (pathname === '/api/news') {
-      return json(await getNews());
+      return json(await getNews(url.searchParams.get('lang')));
     }
     if (pathname === '/api/updates') {
       return json(await getUpdates());

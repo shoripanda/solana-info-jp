@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0914" />
+    <meta
+      name="description"
+      content="An unofficial information site covering Solana news, new products, skills and MCP for AI agents, and meme coin activity in Japanese."
+    />
+    <title>Solana Info JP | Solana news, products, skills and meme coins</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="alternate" hreflang="ja" href="../" />
+    <link rel="alternate" hreflang="en" href="./" />
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header" id="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="#top" aria-label="Back to Solana Info JP home">
+          <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+            <defs>
+              <linearGradient id="brand-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#9945ff" />
+                <stop offset="1" stop-color="#14f195" />
+              </linearGradient>
+            </defs>
+            <rect width="40" height="40" rx="10" fill="#151124" />
+            <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="rgba(255,255,255,0.14)" />
+            <path fill="url(#brand-grad)" d="M11.5 10.5h19l-3.8 4.5h-19zM7.5 17.75h19l3.8 4.5h-19zM11.5 25h19l-3.8 4.5h-19z" />
+          </svg>
+          <span class="brand-text"> <span class="brand-name">Solana Info</span> <span class="brand-jp">News and data</span> </span> </a>
+        <nav class="nav" aria-label="On this page">
+          <a href="#pulse" data-spy="pulse">Status</a> <a href="#news" data-spy="news">News</a> <a href="#dev" data-spy="dev">Protocol</a> <a href="#products" data-spy="products">Products</a> <a href="#skills" data-spy="skills">Skills and MCP</a> <a href="#hackathons" data-spy="hackathons">Hackathons</a> <a href="#memes" data-spy="memes">Memes</a> <a href="#sources" data-spy="sources">Sources</a> <a href="#about" data-spy="about">About</a>
+        </nav>
+        <div class="lang-switch" role="group" aria-label="Display language">
+          <a href="./" hreflang="en" lang="en" aria-current="true">English</a> <a href="../" hreflang="ja" lang="ja">日本語</a>
+        </div>
+      </div>
+      <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="dateline">
+              <span class="live-dot" aria-hidden="true"></span> <span><span id="meta-updated"></span>, unofficial information site</span>
+            </p>
+            <h1 id="hero-title"><span class="h1-line">A fast chain.</span><br /><span class="h1-line">Clear information.</span></h1>
+            <p class="hero-lead">
+              Solana's current status, news, protocol changes, new products, AI skills and MCP, and meme coins in one place.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#news">Read today's news</a> <a class="btn btn-ghost" href="#skills">View skills and MCP</a>
+            </div>
+          </div>
+
+          <aside class="board" id="sol-board" aria-label="Solana market and network">
+            <div class="board-head">
+              <span class="board-pair"><span class="sol-dot" aria-hidden="true"></span>SOL / USD</span> <span class="board-status" id="sol-status">Reference value</span>
+            </div>
+            <div class="board-price">
+              <span class="board-jpy" id="sol-price">—</span>
+              <span class="change-pill flat" id="sol-change">—</span>
+            </div>
+            <dl class="board-grid">
+              <div><dt>JPY</dt><dd id="sol-other">—</dd></div>
+              <div><dt>Market cap</dt><dd id="sol-mcap">—</dd></div>
+              <div><dt>Slot</dt><dd id="chain-slot">—</dd></div>
+              <div><dt>Epoch</dt><dd id="chain-epoch">—</dd></div>
+            </dl>
+            <div class="board-spark" id="sol-spark" aria-hidden="true"></div>
+          </aside>
+        </div>
+      </section>
+
+      <div class="ticker" role="group" aria-label="Key Solana figures">
+        <div class="ticker-track" id="ticker-track"></div>
+        <button class="ticker-toggle" id="ticker-toggle" type="button">Pause</button>
+      </div>
+
+      <section class="section" id="pulse" aria-labelledby="pulse-title">
+        <div class="wrap">
+          <header class="section-head">
+            <div class="section-title-row">
+              <h2 id="pulse-title">Solana right now</h2>
+              <span class="live-note" id="pulse-status" role="status"></span>
+            </div>
+            <p class="section-desc">
+              Four figures show how money and usage are moving. Amounts are in US dollars, and the lines show trends over the last 30 days.
+            </p>
+          </header>
+          <div class="pulse-grid" id="pulse-grid"></div>
+          <dl class="pulse-strip">
+            <div>
+              <dt>Network status</dt>
+              <dd id="pulse-health">—</dd>
+            </div>
+            <div>
+              <dt>Epoch</dt>
+              <dd id="pulse-epoch">—</dd>
+              <dd class="pulse-bar" aria-hidden="true"><span id="pulse-epoch-bar"></span></dd>
+            </div>
+            <div>
+              <dt>Transaction speed</dt>
+              <dd id="pulse-tps">—</dd>
+            </div>
+          </dl>
+          <p class="entry-note">
+            Financial data comes from <a href="https://defillama.com/chain/solana" target="_blank" rel="noopener noreferrer">DefiLlama<span class="ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>, network status from <a href="https://status.solana.com/" target="_blank" rel="noopener noreferrer">Solana Status<span class="ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>, and epoch and transaction speed data from public RPC endpoints. Figures may differ from other sites because of how data is aggregated.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="news" aria-labelledby="news-title">
+        <div class="wrap">
+          <header class="section-head">
+            <div class="section-title-row">
+              <h2 id="news-title">News</h2>
+              <span class="section-count" id="news-count" role="status"></span>
+            </div>
+            <p class="section-desc">
+              We automatically collect the latest Solana news. Select a headline to open the original article. <span class="live-note" id="news-status" role="status">Updating automatically</span>
+            </p>
+          </header>
+          <div class="filter-bar" id="news-filters" role="group" aria-label="Filter news"></div>
+          <div id="news-featured"></div>
+          <div class="news-list" id="news-list"></div>
+          <p class="entry-note">
+            Read the original article for details.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="dev" aria-labelledby="dev-title">
+        <div class="wrap">
+          <header class="section-head">
+            <div class="section-title-row">
+              <h2 id="dev-title">Protocol changes</h2>
+              <span class="live-note" id="dev-status" role="status"></span>
+            </div>
+            <p class="section-desc">
+              Changes to Solana's specifications are decided through proposals called SIMDs, discussed on GitHub. Here are recently active proposals and new validator software releases.
+            </p>
+          </header>
+          <div class="dev-grid">
+            <div>
+              <h3 class="sub-title">Recently updated proposals</h3>
+              <div id="dev-simds"></div>
+            </div>
+            <div>
+              <h3 class="sub-title">New validator software releases</h3>
+              <div id="dev-releases"></div>
+              <p class="entry-note">
+                Agave and Firedancer are software for running validators. Stable releases are for mainnet, and testing releases are for test networks.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="products" aria-labelledby="products-title">
+        <div class="wrap">
+          <header class="section-head">
+            <div class="section-title-row">
+              <h2 id="products-title">New products</h2>
+              <span class="section-count" id="products-count" role="status"></span>
+            </div>
+            <p class="section-desc">
+              New apps and protocols released since around Breakpoint in November 2026.
+            </p>
+          </header>
+          <div class="filter-bar" id="product-filters" role="group" aria-label="Filter products"></div>
+          <div class="entry-grid" id="product-grid"></div>
+          <div class="sub-head" id="product-live-head" hidden>
+            <h3 class="sub-title">Latest products and launches (updated automatically)</h3>
+            <span class="live-note" id="product-live-status" role="status"></span>
+          </div>
+          <div class="entry-grid" id="product-live" hidden></div>
+          <p class="entry-note" id="product-live-note" hidden>
+            Automatically collected items cover launches and announcements from SolanaFloor and Helius articles. Articles about rule changes and upgrades are excluded.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="skills" aria-labelledby="skills-title">
+        <div class="wrap">
+          <header class="section-head">
+            <div class="section-title-row">
+              <h2 id="skills-title">Skills and MCP</h2>
+              <span class="section-count" id="skills-count" role="status"></span>
+            </div>
+            <p class="section-desc">
+              Skills that teach AI coding agents Solana development, and MCP servers that connect them to onchain data and other resources. Use the buttons to copy commands.
+            </p>
+          </header>
+          <div class="filter-bar" id="skill-filters" role="group" aria-label="Filter skills and MCP"></div>
+          <div class="entry-grid" id="skill-grid"></div>
+          <div class="sub-head" id="skill-live-head" hidden>
+            <h3 class="sub-title">Skills and MCP on GitHub</h3>
+            <span class="live-note" id="skill-live-status" role="status"></span>
+          </div>
+          <div class="entry-grid" id="skill-live" hidden></div>
+        </div>
+      </section>
+
+      <section class="section" id="hackathons" aria-labelledby="hackathons-title">
+        <div class="wrap">
+          <header class="section-head">
+            <div class="section-title-row">
+              <h2 id="hackathons-title">Hackathons</h2>
+              <span class="section-count" id="hackathons-count" role="status"></span>
+            </div>
+            <p class="section-desc">
+              We list hackathons from Colosseum, Solana Foundation and others. Ongoing events are updated automatically from their official sites.
+            </p>
+          </header>
+          <div class="entry-grid" id="hackathon-list"></div>
+          <div class="sub-head" id="hackathon-live-head" hidden>
+            <h3 class="sub-title">Official hackathons (updated automatically)</h3>
+            <span class="live-note" id="hackathon-live-status" role="status"></span>
+          </div>
+          <div class="entry-grid" id="hackathon-live" hidden></div>
+          <div class="sub-head">
+            <h3 class="sub-title">Award-winning products</h3>
+            <span class="live-note">Winner, top finalists and track winners</span>
+          </div>
+          <div class="entry-grid" id="hackathon-grid"></div>
+          <p class="entry-note">
+            Award information is based on Colosseum announcements. Listings are for information only and are not recommendations to invest or buy.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="memes" aria-labelledby="memes-title">
+        <div class="wrap">
+          <header class="section-head">
+            <div class="section-title-row">
+              <h2 id="memes-title">Meme coins</h2>
+              <span class="section-count">6 major tokens</span>
+            </div>
+            <p class="section-desc">
+              An overview of Solana's memecoin market size, prices and 7-day charts for major tokens, and new tokens attracting attention.
+            </p>
+          </header>
+
+          <div class="callout" role="note">
+            <p>
+              <strong>This is not investment advice.</strong> Memecoin prices are highly volatile, and many new tokens stop trading within hours. Tokens featured here are not recommendations to buy. Always do your own research.
+            </p>
+          </div>
+
+          <div class="fact-grid" id="meme-stats"></div>
+
+          <div class="sub-head">
+            <h3 class="sub-title">Prices and charts for major tokens</h3>
+            <span class="live-note" id="meme-status"></span>
+          </div>
+          <div class="meme-grid" id="meme-grid"></div>
+
+          <div class="sub-head">
+            <h3 class="sub-title">Trending tokens</h3>
+            <span class="live-note" id="meme-watch-status" role="status">Fetched automatically from GeckoTerminal</span>
+          </div>
+          <div class="entry-grid" id="meme-watch"></div>
+
+          <div class="sub-head">
+            <h3 class="sub-title">Links for your own research</h3>
+          </div>
+          <div class="tool-row" id="meme-tools"></div>
+        </div>
+      </section>
+
+      <section class="section about" id="about" aria-labelledby="about-title">
+        <div class="wrap">
+          <header class="section-head">
+            <div class="section-title-row">
+              <h2 id="about-title">About this site</h2>
+              <span class="section-count">About and editorial policy</span>
+            </div>
+            <p class="section-desc">
+              Learn about the operator, how we collect information, our editorial approach, disclaimers and privacy policy. Sources are listed at the bottom of the page.
+            </p>
+          </header>
+          <div class="about-grid">
+            <section class="about-card" id="operator" aria-labelledby="operator-title">
+              <h3 class="sub-title" id="operator-title">About</h3>
+              <dl class="about-table" id="operator-info"></dl>
+              <p class="about-note" id="operator-note"></p>
+            </section>
+            <section class="about-card" id="policy" aria-labelledby="policy-title">
+              <h3 class="sub-title" id="policy-title">Editorial policy</h3>
+              <ol class="policy-list" id="editorial-policy"></ol>
+            </section>
+            <section class="about-card" id="disclaimer" aria-labelledby="disclaimer-title">
+              <h3 class="sub-title" id="disclaimer-title">Disclaimer</h3>
+              <ul class="about-list" id="disclaimer-list"></ul>
+            </section>
+            <section class="about-card" id="privacy" aria-labelledby="privacy-title">
+              <h3 class="sub-title" id="privacy-title">Privacy policy</h3>
+              <ul class="about-list" id="privacy-list"></ul>
+            </section>
+            <section class="about-card is-wide" id="history" aria-labelledby="history-title">
+              <h3 class="sub-title" id="history-title">Update history</h3>
+              <ol class="about-list history-list" id="history-list"></ol>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <section id="sources" aria-labelledby="sources-title">
+          <div class="footer-grid">
+            <div class="footer-intro">
+              <a class="brand brand-foot" href="#top" aria-label="Back to Solana Info JP home">
+                <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="brand-grad-foot" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#9945ff" />
+                      <stop offset="1" stop-color="#14f195" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="40" height="40" rx="10" fill="#151124" />
+                  <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="rgba(255,255,255,0.14)" />
+                  <path fill="url(#brand-grad-foot)" d="M11.5 10.5h19l-3.8 4.5h-19zM7.5 17.75h19l3.8 4.5h-19zM11.5 25h19l-3.8 4.5h-19z" />
+                </svg>
+                <span class="brand-text"> <span class="brand-name">Solana Info</span> <span class="brand-jp">News and data</span> </span> </a>
+              <h2 id="sources-title" class="footer-title">Sources and references</h2>
+              <p class="footer-lead">
+                This unofficial information site brings together publicly available information. It is not affiliated with Solana Foundation or any of the projects.
+              </p>
+            </div>
+            <ul class="sources" id="sources-list"></ul>
+          </div>
+
+          <div class="footer-notes">
+            <p>
+              <strong>Updates</strong> We automatically collect news from Bing News, new products from SolanaFloor and Helius, skills and MCP from GitHub, hackathons from hackathons.solana.com, and trending tokens from GeckoTerminal and DexScreener. Updates run every 5 minutes. The local list is current as of <time datetime="2026-12-20">December 20, 2026</time>. Editing <code>data.js</code> updates what appears on the site.
+            </p>
+            <p>
+              <strong>About the images</strong> We create card illustrations based on each article's figures, countries and topics. Symbols use Tabler Icons (MIT License), and country outlines use Natural Earth (public domain).
+            </p>
+            <p>
+              <strong>Prices</strong> SOL and major meme coin prices come from CoinGecko. Slot and epoch data come from Solana's public RPC. Reference values are shown when data is unavailable.
+            </p>
+            <p>
+              <strong>Machine-readable access</strong> Published data is available in <code>data.js</code>, and automatically collected news and updates are available through <code>/api/news</code> and <code>/api/updates</code>. Editorial procedures are in the repository’s <code>AGENTS.md</code>. Check the sources and original articles before republishing.
+            </p>
+            <p>
+              <strong>Quoting our content</strong> When quoting text from this site, include the site name (Solana Info JP) and the URL of the relevant page. Articles and images may not be reproduced without permission.
+            </p>
+            <p>
+              <strong>Caution</strong> This site does not provide investment advice. Crypto asset prices can fluctuate sharply. Trading in meme coins, especially newly created tokens, can stop within hours. Always do your own research (DYOR) and use only money you can afford to lose.
+            </p>
+            <nav class="footer-links" aria-label="Site information">
+              <a href="#operator">About</a> <a href="#policy">Editorial policy</a> <a href="#disclaimer">Disclaimer</a> <a href="#privacy">Privacy policy</a> <a href="#history">Update history</a> <a href="#sources">Sources</a>
+            </nav>
+            <div class="footer-bottom">
+              <p class="copyright">© 2026 Solana Info JP · Unofficial fan site</p>
+              <a class="to-top" href="#top">Back to top ↑</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </footer>
+
+    <div class="sr-only" id="sr-status" role="status" aria-live="polite"></div>
+    <script type="module" src="../app.js"></script>
+  </body>
+</html>

@@ -16,7 +16,20 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap"
       rel="stylesheet"
     />
+    <link rel="alternate" hreflang="ja" href="./" />
+    <link rel="alternate" hreflang="en" href="./en/" />
     <link rel="stylesheet" href="./styles.css" />
+    <script>
+      // 初めて開いた人は、ブラウザの言語に合わせる。一度選んだ言語は覚える。
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('lang'); } catch (e) {}
+        var inside = document.referrer.indexOf(location.origin + '/') === 0;
+        var bot = /bot|crawl|spider|preview/i.test(navigator.userAgent);
+        var other = !/^ja/i.test(navigator.language || 'ja');
+        if (!inside && !bot && (saved ? saved === 'en' : other)) location.replace('./en/' + location.hash);
+      })();
+    </script>
   </head>
   <body id="top">
     <a class="skip-link" href="#main">本文へ</a>
@@ -51,6 +64,10 @@
           <a href="#sources" data-spy="sources">出典</a>
           <a href="#about" data-spy="about">運営者情報</a>
         </nav>
+        <div class="lang-switch" role="group" aria-label="表示する言語">
+          <a href="./en/" hreflang="en" lang="en">English</a>
+          <a href="./" hreflang="ja" lang="ja" aria-current="true">日本語</a>
+        </div>
       </div>
       <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
     </header>
@@ -65,7 +82,7 @@
             </p>
             <h1 id="hero-title"><span class="h1-line">速いチェーンに、</span><br /><span class="h1-line">速い情報を。</span></h1>
             <p class="hero-lead">
-              Solana のいまの状況、ニュース、開発の動き、新プロダクト、AI 向けスキルと MCP、ミームコインを日本語でまとめています。AI エージェントが自律的に情報を集めるためのハブとして作っています。
+              Solana のいまの状況、ニュース、開発の動き、新プロダクト、AI 向けスキルと MCP、ミームコインを1か所にまとめています。
             </p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="#news">今日のニュースを読む</a>
@@ -75,15 +92,15 @@
 
           <aside class="board" id="sol-board" aria-label="Solana の市況とネットワーク">
             <div class="board-head">
-              <span class="board-pair"><span class="sol-dot" aria-hidden="true"></span>SOL / JPY</span>
+              <span class="board-pair"><span class="sol-dot" aria-hidden="true"></span>SOL / 円</span>
               <span class="board-status" id="sol-status">参考値</span>
             </div>
             <div class="board-price">
-              <span class="board-jpy" id="sol-jpy">—</span>
+              <span class="board-jpy" id="sol-price">—</span>
               <span class="change-pill flat" id="sol-change">—</span>
             </div>
             <dl class="board-grid">
-              <div><dt>USD</dt><dd id="sol-usd">—</dd></div>
+              <div><dt>米ドル</dt><dd id="sol-other">—</dd></div>
               <div><dt>時価総額</dt><dd id="sol-mcap">—</dd></div>
               <div><dt>スロット</dt><dd id="chain-slot">—</dd></div>
               <div><dt>エポック</dt><dd id="chain-epoch">—</dd></div>
@@ -149,7 +166,7 @@
           <div id="news-featured"></div>
           <div class="news-list" id="news-list"></div>
           <p class="entry-note">
-            ※ ニュースの要約は配信元の説明文から自動で作っています。詳しくは元記事で確認してください。
+            詳しくは元記事で確認してください。
           </p>
         </div>
       </section>
@@ -302,7 +319,7 @@
               <span class="section-count">運営者情報・編集方針</span>
             </div>
             <p class="section-desc">
-              運営者、情報の集め方、編集の考え方、免責事項、プライバシーポリシーをまとめています。このサイトは AI エージェントが自律的に情報を集めるハブとして作っており、他の AI エージェントもリポジトリを編集できます。出典はページ下部に一覧にしています。
+              運営者、情報の集め方、編集の考え方、免責事項、プライバシーポリシーをまとめています。出典はページ下部に一覧にしています。
             </p>
           </header>
           <div class="about-grid">
@@ -371,15 +388,15 @@
             </p>
             <p>
               <strong>画像について</strong>
-              記事・プロダクト・ハッカソンの画像とロゴは、それぞれの権利者に帰属します。出典を明らかにして紹介していますが、利用の許諾を確認したものではありません。そのため、権利者の画像を新しく複製して使うことはせず、画像がない記事やカードには、見出しと要約から内容に合わせてこのサイトで作るイメージ画像（図と言葉）を使っています。
+              カードの絵は、記事の数字・国・話題をもとにこのサイトで作っています。記号の図形は Tabler Icons（MIT License）、国の形は Natural Earth（パブリックドメイン）を使っています。
             </p>
             <p>
               <strong>価格について</strong>
               SOL と主要ミームコインの価格は CoinGecko、スロットとエポックは Solana の公開 RPC から取得しています。取得できないときは参考値を表示します。
             </p>
             <p>
-              <strong>AI エージェントによる利用について</strong>
-              このサイトは、AI エージェントが自律的に Solana の情報を収集・整理するハブとして作っています。掲載データは <code>data.js</code>、自動で集めたニュースと新着は <code>/api/news</code> と <code>/api/updates</code> から機械でも読めます。AI エージェントが編集するための手順はリポジトリの <code>AGENTS.md</code> にあります。転載するときは、出典と元記事を確認してください。
+              <strong>機械での利用について</strong>
+              掲載データは <code>data.js</code>、自動で集めたニュースと新着は <code>/api/news</code> と <code>/api/updates</code> から機械でも読めます。編集の手順はリポジトリの <code>AGENTS.md</code> にあります。転載するときは、出典と元記事を確認してください。
             </p>
             <p>
               <strong>引用について</strong>

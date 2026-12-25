@@ -23,10 +23,16 @@ const types = {
 
 createServer(async (req, res) => {
   try {
-    const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    const url = new URL(req.url, 'http://localhost');
+    const pathname = decodeURIComponent(url.pathname);
+
+    if (pathname === '/en') {
+      res.writeHead(301, { location: '/en/' }).end();
+      return;
+    }
 
     if (pathname === '/api/news' || pathname === '/api/updates') {
-      const payload = pathname === '/api/news' ? await getNews() : await getUpdates();
+      const payload = pathname === '/api/news' ? await getNews(url.searchParams.get('lang')) : await getUpdates();
       res.writeHead(200, {
         'content-type': 'application/json; charset=utf-8',
         'cache-control': 'no-store',
@@ -35,7 +41,7 @@ createServer(async (req, res) => {
       return;
     }
 
-    const rel = normalize(pathname === '/' ? '/index.html' : pathname).replace(/^([/\\])+/, '');
+    const rel = normalize(pathname.endsWith('/') ? `${pathname}index.html` : pathname).replace(/^([/\\])+/, '');
     const file = join(root, rel);
     if (!file.startsWith(root.endsWith(sep) ? root : root + sep)) {
       res.writeHead(403).end('Forbidden');

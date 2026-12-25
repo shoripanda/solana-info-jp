@@ -11,14 +11,14 @@ export const OPERATOR = {
     { label: 'サイト名', value: 'Solana Info JP（ソラナ情報局）' },
     { label: '運営者', value: '個人運営' },
     { label: 'サイトの種類', value: 'Solana の非公式情報サイト' },
-    { label: 'サイトの目的', value: 'AI エージェントが自律的に Solana の情報を集めるためのハブ。人間も読めます' },
+    { label: 'サイトの目的', value: 'Solana の情報を1か所で読めるようにすること' },
     { label: '開設', value: '2026年12月' },
-    { label: '最終更新', value: '2026年12月25日' },
+    { label: '最終更新', value: '2026年12月26日' },
     { label: 'お問い合わせ', value: '準備中' },
     { label: '広告・PR', value: 'なし' },
-    { label: '編集', value: '運営者と AI エージェント（変更はリポジトリの履歴で確認できます）' },
+    { label: '編集', value: '変更はリポジトリの履歴で確認できます' },
   ],
-  note: 'このサイトは、AI エージェントが自律的に情報を集め、必要なら記事やデータを自分で更新できるハブとして作っています。編集のルールはリポジトリの AGENTS.md、掲載データは data.js、自動で集めた情報は /api/news と /api/updates から機械でも読めます。記事の誤りや掲載の取り下げのご依頼は、お問い合わせの窓口で受け付けます。窓口は準備ができ次第ここに記載します。',
+  note: '掲載データは data.js、自動で集めた情報は /api/news と /api/updates から機械でも読めます。記事の誤りや掲載の取り下げのご依頼は、お問い合わせの窓口で受け付けます。窓口は準備ができ次第ここに記載します。',
 };
 
 // 編集方針（「このサイトについて」に表示される）。
@@ -40,16 +40,12 @@ export const EDITORIAL_POLICY = [
     text: '広告・PR・アフィリエイト収入はなく、特定のトークンやプロジェクトから報酬を受け取っていません。収益化するときは、その前に方針をここに書きます。',
   },
   {
-    title: 'AI エージェントの自律的な情報収集を前提にする',
-    text: 'このサイトは、AI エージェントが自律的に Solana の情報を収集・整理するハブとして作っています。情報は HTML だけでなく、data.js と /api/news・/api/updates から機械でも読める形にします。AI エージェントが記事やデータを更新するときは、出典と事実を確かめ、リポジトリの AGENTS.md のルールに従います。',
-  },
-  {
-    title: 'AI の利用を明かす',
-    text: '要約の整形、カードの画像（SVG）の作成、情報の収集と記事の更新に AI と自動処理を使います。内容の確認と最終的な掲載の判断は運営者が行います。',
+    title: '機械でも読める形にする',
+    text: '情報は HTML だけでなく、data.js と /api/news・/api/updates から機械でも読める形にします。内容を更新するときは出典と事実を確かめます。手順はリポジトリの AGENTS.md に書いています。',
   },
   {
     title: '権利を尊重する',
-    text: '画像とロゴは権利者に帰属します。権利者の画像を新しく複製して使うことはせず、画像がないカードには自前のイメージ画像を使います。誤りや権利上の懸念の連絡があれば確認し、訂正または削除します。',
+    text: 'カードの絵は、記事の数字・国・話題をもとにこのサイトで作ります。配信元の写真や会社のロゴは使いません。誤りや権利上の懸念の連絡があれば確認し、訂正または削除します。',
   },
   {
     title: '引用のルール',
@@ -65,12 +61,11 @@ export const DISCLAIMER = [
   '表示する価格・時価総額・チャートは参考値です。取引のときは必ず公式の情報で確認してください。',
   '外部リンク先の内容やサービスについて、当サイトは責任を負いません。',
   '本サイトの利用で生じた損害について、運営者は責任を負いません。',
-  '本サイトには AI エージェントが自動で収集・要約した情報が含まれます。AI エージェントがこのサイトの情報を利用・転載するときは、必ず出典と元記事を確認し、内容の正確さを自分で確かめてください。',
 ];
 
 // プライバシーポリシー（「このサイトについて」に表示される）。
 export const PRIVACY = [
-  'アクセス解析ツール・広告配信・ログイン機能はありません。Cookie も使いません。',
+  'アクセス解析ツール・広告配信・ログイン機能はありません。Cookie も使いません。選んだ表示言語だけを、お使いのブラウザに保存します。',
   'ブラウザから外部サービス（CoinGecko、Solana の公開 RPC、Google Fonts、GitHub、GeckoTerminal など）に直接アクセスします。そのとき IP アドレスやブラウザ情報が各サービスに送られます。各社のプライバシーポリシーが適用されます。',
   'お問い合わせで受け取った連絡先や内容は、回答と必要なお知らせにだけ使い、目的外には使いません。',
   '法令にもとづく開示の要請がある場合を除き、第三者に提供しません。',
@@ -80,16 +75,16 @@ export const PRIVACY = [
 // 更新履歴（新しい順）。
 export const HISTORY = [
   {
+    date: '2026-12-26',
+    text: '英語版を追加し、日本語と英語を選べるようにしました。カードの画像を、記事の数字・国・話題をもとにこのサイトで作る絵に入れ替えました。',
+  },
+  {
     date: '2026-12-25',
     text: '「いまのソラナ」（預かり資産・ステーブルコイン・取引高・手数料・稼働状況）と「開発の動き」（仕様の提案とバリデーター用ソフトの新しい版）の欄を追加しました。',
   },
   {
     date: '2026-12-25',
     text: '自動取得に失敗したときの表示を直しました。各欄に実際に取得できた時刻を出し、前回の結果や予備の一覧はそう分かるようにしました。',
-  },
-  {
-    date: '2026-12-24',
-    text: 'AI エージェントが自律的に情報を集めるハブであることを、運営者情報・編集方針・免責事項・README・AGENTS.md に明記しました。他の AI エージェントが編集するための手順も追加しました。',
   },
   {
     date: '2026-12-24',
@@ -208,6 +203,10 @@ export const DEV_FALLBACK = {
   }
 };
 
+// カードの絵は art.js が内容から作る。項目に次のどちらかを足すと、絵の種類を選べる。
+//   figure: { value: '54,875', label: '何の数か' } または { from: 13, to: 3, label: '何の数か' }
+//     … 数字の図解。出典で確かめた数字だけを使う。
+//   country: 'JP' … 国の絵（使える国は art.js の PLACES）
 export const NEWS = [
   {
     date: '2026-12-17',
@@ -223,6 +222,7 @@ export const NEWS = [
     date: '2026-12-20',
     category: 'マーケット',
     title: 'ミームコイン市場、2024年のピークから88%減の183億ドルに',
+    figure: { value: '−88%', label: 'ミームコイン市場、2024年のピークから' },
     summary:
       'ミームコイン全体の時価総額は12月20日時点で183億ドル。PumpSwap の出来高は、12月19日までの30日間で38%減りました。',
     source: 'TokenPost',
@@ -232,6 +232,7 @@ export const NEWS = [
     date: '2026-12-18',
     category: 'マーケット',
     title: '24時間で54,875件のミームコインがローンチ、取引は7.3億ドル',
+    figure: { value: '54,875', label: '24時間に出たミームコインの数' },
     summary:
       'Anceta Research の集計（12月17日23:00 UTC までの24時間）。トークンごとに新しい開発者ウォレットを用意する連続ローンチの手口も分析しています。',
     source: 'Event Crypto',
@@ -250,6 +251,7 @@ export const NEWS = [
     date: '2026-12-17',
     category: '開発者',
     title: 'ポスト量子の公開テスト環境「Edgenet」がオープン',
+    figure: { value: '8 KB', label: 'Edgenet で試せるトランザクションの最大サイズ' },
     summary:
       'ML-DSA-44 署名と最大8KBのトランザクションに対応する公開テストクラスタ。開発者が早期に試せるようにしました。',
     source: 'Event Crypto',
@@ -277,6 +279,7 @@ export const NEWS = [
     date: '2026-12-14',
     category: 'アップグレード',
     title: 'ポスト量子アップデート：Agave のプロトタイプが 18k TPS を維持',
+    figure: { value: '18,000', label: '試作版が1秒あたりに処理した件数' },
     summary:
       'ポスト量子対応の Agave プロトタイプが秒間1.8万件の処理を維持。メインネットの資産保護は2027年3月31日までに完了する目標です。',
     source: 'Solana Media',
@@ -322,6 +325,7 @@ export const NEWS = [
     date: '2026-12-23',
     category: 'エコシステム',
     title: 'ブラックロックの BUIDL など、トークン化ファンド3本が初の AAA 格付け',
+    figure: { value: 'AAA', label: 'トークン化ファンド3本の格付け' },
     summary:
       'Allfunds Blockchain と Solana Foundation の共同の取り組み「Project Harmonia」が公表した初のリスク評価で、ブラックロックの BUIDL、ヴァンエックの VBILL、FundBridge Capital の ULTRA が AAA 格付けを受けました。',
     source: 'FinanceFeeds',
@@ -349,6 +353,7 @@ export const NEWS = [
     date: '2026-12-16',
     category: 'プロダクト',
     title: 'HashPort Wallet が Solana に対応、SOL ステーキングも利用可能に',
+    country: 'JP',
     summary:
       '暗号資産・NFT・SBT などをスマートフォンで管理するノンカストディアルウォレットの HashPort Wallet が Solana に対応しました。SOL のステーキングと、Solana 上の USDC の預け入れもできます。',
     source: 'news.dellows.jp',
@@ -359,7 +364,6 @@ export const NEWS = [
 export const PRODUCTS = [
   {
     name: 'Meteora DLX',
-    image: 'img/products/meteora-dlx-2.png',
     date: '2026-11-15',
     category: 'DeFi',
     description:
@@ -368,7 +372,6 @@ export const PRODUCTS = [
   },
   {
     name: 'Kamino 新アプリ / ONE / Omni',
-    image: 'img/products/kamino.png',
     date: '2026-11-16',
     category: 'DeFi',
     description:
@@ -377,7 +380,6 @@ export const PRODUCTS = [
   },
   {
     name: 'Solflare Private Mode',
-    image: 'img/products/solflare-private.png',
     date: '2026-11-15',
     category: 'ウォレット',
     description:
@@ -386,7 +388,7 @@ export const PRODUCTS = [
   },
   {
     name: 'Ledger Clear Signing',
-    image: 'img/products/ledger.png',
+    figure: { from: 13, to: 3, label: 'スワップの確認画面の数' },
     date: '2026-11-16',
     category: 'ウォレット',
     description:
@@ -395,7 +397,6 @@ export const PRODUCTS = [
   },
   {
     name: 'Flint',
-    image: 'img/products/flint.png',
     date: '2026-12-16',
     category: 'トレーディング',
     description:
@@ -404,7 +405,6 @@ export const PRODUCTS = [
   },
   {
     name: 'Temporal Supermassive',
-    image: 'img/products/temporal.png',
     date: '2026-11-17',
     category: 'トレーディング',
     description:
@@ -413,7 +413,6 @@ export const PRODUCTS = [
   },
   {
     name: 'Akash Compute Forwards',
-    image: 'img/products/akash.webp',
     date: '2026-11-17',
     category: 'AI・計算',
     description:
@@ -422,7 +421,6 @@ export const PRODUCTS = [
   },
   {
     name: 'Seeker Connect / Seeker Season 2',
-    image: 'img/products/seeker.png',
     date: '2026-11-23',
     category: 'モバイル',
     description:
@@ -431,7 +429,6 @@ export const PRODUCTS = [
   },
   {
     name: 'EPIC（Corda）',
-    image: 'img/products/epic.jpg',
     date: '2026-11-17',
     category: '機関・RWA',
     description:
@@ -456,6 +453,7 @@ export const PRODUCTS = [
   },
   {
     name: 'SBI Solana Global',
+    country: 'JP',
     date: '2026-11-25',
     category: '機関・RWA',
     description:
@@ -555,7 +553,6 @@ export const SKILLS = [
 
 // Colosseum のハッカソン（直近2回）。
 // Solana 関連のハッカソン（直近の大きな大会と過去の主な大会）。
-// image は img/hackathons/ に保存した画像。無い大会は画面で代替表示になる。
 export const HACKATHONS = [
   {
     id: 'worldsfair',
@@ -571,7 +568,6 @@ export const HACKATHONS = [
       'Colosseum が年2回開くオンラインのハッカソン。第6回は初めて、Solana 以外のチェーンで作るチームも対象にしました。10,000人以上が参加し、2,973件のプロジェクトが集まりました。',
     url: 'https://colosseum.com/worldsfair',
     resultsUrl: 'https://blog.colosseum.com/announcing-the-winners-of-crypto-worlds-fair/',
-    image: 'img/hackathons/worldsfair.jpg',
   },
   {
     id: 'frontier',
@@ -587,7 +583,6 @@ export const HACKATHONS = [
       'Solana エコシステムに新しいスタートアップを呼び込むことをねらった第5回。10,000人以上が参加し、2,857件のプロジェクトが集まりました。',
     url: 'https://colosseum.com/frontier',
     resultsUrl: 'https://blog.colosseum.com/announcing-the-winners-of-the-solana-frontier-hackathon/',
-    image: 'img/hackathons/frontier.png',
   },
   {
     id: 'longtail',
@@ -601,7 +596,6 @@ export const HACKATHONS = [
       'CoinGecko の API を使い、Solana 上でロングテールのデータを扱うプロダクトを作るハッカソン。5トラック・25チームが入賞しました。',
     url: 'https://superteam.fun/earn/hackathon/long-tail',
     resultsUrl: '',
-    image: 'img/hackathons/long-tail.png',
   },
   {
     id: 'dev3pack',
@@ -614,7 +608,6 @@ export const HACKATHONS = [
       '学生向けの Solana ハッカソン。世界40以上の「ビルドステーション」で、オンラインと現地の両方で3日間開発します。',
     url: 'https://hack.dev3pack.xyz/',
     resultsUrl: '',
-    image: 'img/hackathons/dev3pack.jpg',
   },
   {
     id: 'stablehacks',
@@ -676,6 +669,7 @@ export const HACKATHONS = [
   },
   {
     id: 'breakout',
+    figure: { value: '1,412', label: 'Solana Breakout の応募プロジェクト' },
     name: 'Solana Breakout',
     edition: 'Colosseum 第3回',
     season: '2025年春',
@@ -689,6 +683,7 @@ export const HACKATHONS = [
   },
   {
     id: 'radar',
+    figure: { value: '1,359', label: 'Solana Radar の応募プロジェクト' },
     name: 'Solana Radar',
     edition: 'Colosseum 第2回',
     season: '2024年秋',
@@ -698,7 +693,6 @@ export const HACKATHONS = [
       '120以上の国から10,000人以上が参加し、1,359件のプロジェクトが集まりました。ステーブルコイン取引所の Reflect が優勝しました。',
     url: 'https://colosseum.com/radar',
     resultsUrl: 'https://blog.colosseum.com/announcing-the-winners-of-the-solana-radar-hackathon/',
-    image: 'img/hackathons/radar.png',
   },
   {
     id: 'renaissance',
@@ -711,7 +705,6 @@ export const HACKATHONS = [
       'Colosseum が独立して運営した最初のハッカソン。インフラ、DeFi、ゲーム、DePIN、消費者向けアプリなど幅広い分野からプロジェクトが集まりました。',
     url: 'https://colosseum.com/renaissance',
     resultsUrl: 'https://solana.com/news/solana-renaissance-winners',
-    image: 'img/hackathons/renaissance.jpg',
   },
 ];
 
@@ -727,11 +720,11 @@ export const HACKATHON_PROJECTS = [
     prize: '$30,000',
     category: 'ステーブルコイン',
     name: 'Nora Finance',
+    country: 'BR',
     description:
       'ブラジルレアルのステーブルコインを、銀行の代わりに使えるようにする基盤。ネオバンク、入出金業者、DeFi、トークン化資産の発行体に向けて作りました。',
     site: 'https://www.nora.finance/',
     url: 'https://colosseum.com/arena/projects/nora-finance-1',
-    image: 'img/hackathons/nora-finance-1.png',
   },
   {
     hackathon: 'worldsfair',
@@ -744,7 +737,6 @@ export const HACKATHON_PROJECTS = [
       'どんなトークンでも扱える Solana のオンチェーン・オプション取引所。満期・オラクル・証拠金・清算がいらない「償却型永久オプション」を、現物の受け渡しで決済します。',
     site: 'https://runner.market/',
     url: 'https://colosseum.com/arena/projects/runner-3',
-    image: 'img/hackathons/runner-3.png',
   },
   {
     hackathon: 'worldsfair',
@@ -757,7 +749,6 @@ export const HACKATHON_PROJECTS = [
       '自分で資産を管理したまま使えるプライベートバンキングの層。オンチェーンとオフチェーンの口座をつなぎ、資産を売らずに DeFi での借り入れ・保護・リバランスを行います。',
     site: 'https://iccha.xyz/',
     url: 'https://colosseum.com/arena/projects/iccha',
-    image: 'img/hackathons/iccha.png',
   },
   {
     hackathon: 'worldsfair',
@@ -771,7 +762,6 @@ export const HACKATHON_PROJECTS = [
     repo: 'https://github.com/FlipLabsAI/signo-shield',
     site: 'https://signo.fi/',
     url: 'https://colosseum.com/arena/projects/signo',
-    image: 'img/hackathons/signo.png',
   },
   {
     hackathon: 'worldsfair',
@@ -784,7 +774,6 @@ export const HACKATHON_PROJECTS = [
       '日本円のクレジットと取引のプロトコル。SOL や USDC を担保に、自分で決めた金利で JPYdf を借り、USDC に交換して円で調達したドル投資を作れます。',
     site: 'https://devnet.d2ug5oi5o73ja0.amplifyapp.com/',
     url: 'https://colosseum.com/arena/projects/jpy-defi',
-    image: 'img/hackathons/jpy-defi.png',
   },
   {
     hackathon: 'worldsfair',
@@ -797,7 +786,6 @@ export const HACKATHON_PROJECTS = [
       'Pyth オラクルの価格で、どんな大きさの注文もスリッページなしで約定させる流動性の層。価格帯ごとに分けた片側の LP バケットを使います。',
     site: 'https://www.atora.io/',
     url: 'https://colosseum.com/arena/projects/atora-1',
-    image: 'img/hackathons/atora-1.png',
   },
   {
     hackathon: 'worldsfair',
@@ -810,7 +798,6 @@ export const HACKATHON_PROJECTS = [
       '話しかけて Solana を操作する、リアルタイム音声エージェントの窓口。トークンの情報を調べたり、オンチェーンで操作したりできます。資産の管理権はユーザーに残ります。',
     site: 'https://saylana.com/',
     url: 'https://colosseum.com/arena/projects/lana-ai-1',
-    image: 'img/hackathons/lana-ai-1.png',
   },
   {
     hackathon: 'worldsfair',
@@ -823,7 +810,6 @@ export const HACKATHON_PROJECTS = [
       'ラテンアメリカの旅行者や在住者向けの決済アプリ。現地の銀行口座や身分証がなくても、お店の QR コードで支払え、現地通貨の送金ができます。',
     site: 'https://cacaocash.com/',
     url: 'https://colosseum.com/arena/projects/gachagang',
-    image: 'img/hackathons/gachagang.png',
   },
   {
     hackathon: 'worldsfair',
@@ -836,7 +822,6 @@ export const HACKATHON_PROJECTS = [
       '外の価格を参照しながら、複数の資産で流動性を共有する Solana の DEX。FX など世界のオンチェーン市場で、資金を効率よく使える約定を目指します。',
     site: 'https://caracal.fi/',
     url: 'https://colosseum.com/arena/projects/fhf',
-    image: 'img/hackathons/fhf.png',
   },
   {
     hackathon: 'worldsfair',
@@ -849,7 +834,6 @@ export const HACKATHON_PROJECTS = [
       '人や企業、文化的な話題そのものに、直接ロング・ショートできる「注目」の取引所。ミームコインを代わりに使わずに賭けられます。',
     site: 'https://motionmkts.com/',
     url: 'https://colosseum.com/arena/projects/motion-markets',
-    image: 'img/hackathons/motion-markets.png',
   },
   {
     hackathon: 'frontier',
@@ -862,7 +846,6 @@ export const HACKATHON_PROJECTS = [
       'ロボットを動かす人のネットワーク。シミュレーションで人を訓練して認定し、遠隔操作やデータ収集、故障の復旧に使えるロボットへ割り当てます。',
     site: 'https://crowdbrain.ai/',
     url: 'https://colosseum.com/arena/projects/crowdbrain',
-    image: 'img/hackathons/crowdbrain.png',
   },
   {
     hackathon: 'frontier',
@@ -875,7 +858,6 @@ export const HACKATHON_PROJECTS = [
       '市場を作る人にだけ見える形で、役に立つ知見を集めて報いるオポチュニティ市場のプラットフォーム。',
     site: 'https://bench.markets/',
     url: 'https://colosseum.com/arena/projects/bench',
-    image: 'img/hackathons/bench.png',
   },
   {
     hackathon: 'frontier',
@@ -888,7 +870,6 @@ export const HACKATHON_PROJECTS = [
       'アイデアや分野、性格、世界観から、AI エージェントが自分で動かすポートフォリオを作ってくれる投資アプリ。',
     site: 'https://peaks.trade/',
     url: 'https://colosseum.com/arena/projects/peaks',
-    image: 'img/hackathons/peaks.png',
   },
   {
     hackathon: 'frontier',
@@ -901,7 +882,6 @@ export const HACKATHON_PROJECTS = [
       '空いている GPU を集めて動かす、AI の推論のための基盤。利用料の決済に Solana を使います。',
     site: 'https://www.iochain.dev/',
     url: 'https://colosseum.com/arena/projects/iochain',
-    image: 'img/hackathons/iochain.png',
   },
   {
     hackathon: 'frontier',
@@ -915,7 +895,6 @@ export const HACKATHON_PROJECTS = [
     repo: 'https://github.com/zonelessdev/zoneless',
     site: 'https://zoneless.com/',
     url: 'https://colosseum.com/arena/projects/zoneless',
-    image: 'img/hackathons/zoneless.png',
   },
 ];
 
@@ -935,7 +914,7 @@ export const MEME_STATS = [
 ];
 
 // 主要ミームコインの参考値（2026年12月20日時点・円換算）。
-// 画面を開くと CoinGecko の公開 API から価格・ロゴ・7日チャートに更新される。
+// 画面を開くと CoinGecko の公開 API から価格・7日チャートに更新される。
 // mint は取引所（Jupiter、pump.fun）とチャート（DexScreener）のリンクに使う。
 export const MEME_COINS = [
   {
@@ -943,7 +922,6 @@ export const MEME_COINS = [
     name: 'Pump.fun',
     symbol: 'PUMP',
     mint: 'pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn',
-    image: 'https://coin-images.coingecko.com/coins/images/67164/small/pump.jpg?1751949376',
     jpy: 0.461348,
     change24: -0.24327,
     mcapJpy: 160606014880,
@@ -953,7 +931,6 @@ export const MEME_COINS = [
     name: 'Bonk',
     symbol: 'BONK',
     mint: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263',
-    image: 'https://coin-images.coingecko.com/coins/images/28600/small/bonk.jpg?1696527587',
     jpy: 0.00032604,
     change24: -1.34009,
     mcapJpy: 28630030593,
@@ -963,7 +940,6 @@ export const MEME_COINS = [
     name: 'dogwifhat',
     symbol: 'WIF',
     mint: 'EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm',
-    image: 'https://coin-images.coingecko.com/coins/images/33566/small/dogwifhat.jpg?1702499428',
     jpy: 18.77,
     change24: -3.57967,
     mcapJpy: 18734317121,
@@ -973,7 +949,6 @@ export const MEME_COINS = [
     name: 'Fartcoin',
     symbol: 'FARTCOIN',
     mint: '9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump',
-    image: 'https://coin-images.coingecko.com/coins/images/50891/small/fart.jpg?1729503972',
     jpy: 10.74,
     change24: -2.22346,
     mcapJpy: 10743683206,
@@ -983,7 +958,6 @@ export const MEME_COINS = [
     name: 'Popcat',
     symbol: 'POPCAT',
     mint: '7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr',
-    image: 'https://coin-images.coingecko.com/coins/images/33760/small/image.jpg?1702964227',
     jpy: 3.96,
     change24: -3.05608,
     mcapJpy: 3887643775,
@@ -993,7 +967,6 @@ export const MEME_COINS = [
     name: 'Peanut the Squirrel',
     symbol: 'PNUT',
     mint: '2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump',
-    image: 'https://coin-images.coingecko.com/coins/images/51301/small/Peanut_the_Squirrel.png?1734941241',
     jpy: 1.3,
     change24: -9.47079,
     mcapJpy: 1301317778,
