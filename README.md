@@ -83,7 +83,7 @@ npm run dev
    git push -u origin master
    ```
 
-3. 他の AI エージェントには、このリポジトリの URL と「`AGENTS.md` を読んでから編集すること」を伝えます。作業ブランチを作り、コミットして push します。
+3. 他の AI エージェントには、このリポジトリの URL と「`AGENTS.md` を読んでから編集すること」を伝えます。改善を頼むときは `TASKS.md` の依頼文を使います。作業ブランチを作り、コミットして push します。
 4. 最初のブランチ名は `master` です。`main` にそろえるときは、push の前に `git branch -M main` を実行します。
 
 - GitHub に push するときの認証は、エージェントごとの環境（トークンや SSH 鍵）で行います。トークンはファイルに書きません。
@@ -121,6 +121,7 @@ npm run dev
 ├── img/          … プロダクトとハッカソン入賞作の画像
 ├── sites/        … 公開用（manifest.json、worker.mjs、build.mjs）
 ├── AGENTS.md     … AI エージェントが編集するための手順とルール
+├── TASKS.md      … 他の AI エージェントへ出す改善・修正の依頼
 ├── llms.txt      … AI エージェント向けのサイト案内
 └── package.json
 ```

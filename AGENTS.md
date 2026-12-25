@@ -26,6 +26,7 @@
 | `img/` | プロダクトとハッカソン入賞作の画像 |
 | `llms.txt` | AI エージェント向けのサイト案内（公開 URL でも読める） |
 | `AGENTS.md` | このファイル。編集の手順とルール（公開 URL でも読める） |
+| `TASKS.md` | 他の AI エージェントへ出す改善・修正の依頼 |
 
 ## 内容を更新するとき
 
@@ -63,6 +64,10 @@ npm run build:sites
 - プレビュー URL: https://solana-info-jp-ignxb0-preview.freebuff.site/
 - 本番 URL: https://solana-info-jp-ignxb0.freebuff.site/ （本番はまだデプロイしていません。デプロイすると、この URL で `/llms.txt` と `/AGENTS.md` が読めます）
 - 変更は Git にコミットして残します。AI エージェントの変更であることが分かるメッセージにします。
+
+## 他の AI エージェントへの改善依頼
+
+サイトを良くするための依頼は `TASKS.md` にまとめています。依頼を受けたときは、`TASKS.md` の共通の条件と、このファイルのルールに従ってください。運営者の判断が必要な項目は、勝手に決めずに確認します。
 
 ## リポジトリの共有
 
