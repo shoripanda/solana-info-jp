@@ -1115,12 +1115,10 @@ function init() {
   setInterval(paintSlot, SLOT_MS);
   setInterval(loadChain, 45000);
 
+  loadNews();
   loadUpdates();
   setInterval(() => {
-    if (!document.hidden) {
-      loadNews();
-      loadUpdates();
-    }
+    if (!document.hidden) loadNews();
   }, NEWS_REFRESH_MS);
   setInterval(() => {
     if (!document.hidden) loadUpdates();
