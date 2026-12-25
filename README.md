@@ -35,6 +35,7 @@ npm run dev
 - 取得元の URL と件数は `news.mjs` の `BING_FEED_URLS`、`EXTRA_FEEDS`、`NEWS_LIMIT`、分類のしかたは `NEWS_CATEGORY_RULES` で変えられます。
 - ハッカソンの入賞プロダクトは `HACKATHON_PROJECTS`、ハッカソン自体は `HACKATHONS` で編集します。`hackathon` に `HACKATHONS` の `id` を入れると、カードにハッカソン名が出ます。
 - 自動更新は `updates.mjs` が担当します。スキル・MCP は GitHub の検索 API（Solana 関連の言葉があり、名前か説明に MCP / skill を含むものだけ、アーカイブ済みと一覧系リポジトリを除外。人気順に加えて、直近14日に更新されたものも新しい順に取り、新しく出たものを上に並べる）、ハッカソンは hackathons.solana.com、新着プロダクトは SolanaFloor と Helius のフィード（ローンチ・発表の記事だけを取り、ルール変更・アップグレード等を除外）、話題のトークンは GeckoTerminal のトレンド API と DexScreener（GeckoTerminal が失敗・0件のとき）から集めます（`/api/updates`、5分ごとに再取得、サーバー側で結果をキャッシュ）。
+- 取得に失敗したときは、前回の結果を返し、60秒たってから取り直します。前回の結果がないとき、ニュースは `data.js` の内容、スキル・MCP は `updates.mjs` の予備の一覧を表示します。`/api/updates` の `sections` には、欄ごとの取得時刻（`updatedAt`）、取得に失敗して古い内容を返しているか（`stale`）、予備の一覧の日付（`snapshotDate`）が入ります。全体の `updatedAt` は、いちばん古い欄の取得時刻です。どの欄も取得できていないときは `null` になります。
 - 運営者情報・編集方針・免責事項・プライバシーポリシー・更新履歴は「このサイトについて」の欄に表示します。中身は `data.js` の `OPERATOR`（運営者情報。名前・連絡先はここで変えられます）、`EDITORIAL_POLICY`、`DISCLAIMER`、`PRIVACY`、`HISTORY` で編集します。
 - 画面の文言や構造は `index.html`、見た目は `styles.css`、動きは `app.js` です。
 

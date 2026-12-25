@@ -10,7 +10,7 @@
 
 - [data.js](__SITE_URL__/data.js): 掲載データ（ニュース、プロダクト、スキル、ハッカソン、ミーム、運営者情報、出典）
 - [/api/news](__SITE_URL__/api/news): 自動で集めたニュース（JSON、5分ごとに更新）
-- [/api/updates](__SITE_URL__/api/updates): 自動で集めた新着プロダクト、スキル・MCP・ハッカソン・話題のトークン（JSON、5分ごとに更新）
+- [/api/updates](__SITE_URL__/api/updates): 自動で集めた新着プロダクト、スキル・MCP・ハッカソン・話題のトークン（JSON、5分ごとに更新）。欄ごとの取得時刻は `sections` の `updatedAt`、古い内容かどうかは `stale` で分かる
 - [AGENTS.md](__SITE_URL__/AGENTS.md): 編集する AI エージェント向けの手順とルール
 
 ## ページの主な場所
