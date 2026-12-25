@@ -366,14 +366,6 @@ button {
   box-shadow: 0 26px 60px rgba(0, 0, 0, 0.38);
 }
 
-.board::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--purple), var(--green));
-}
-
 .board-head {
   display: flex;
   align-items: center;
@@ -837,21 +829,11 @@ button {
   display: grid;
   gap: 10px;
   margin-bottom: 8px;
-  padding: 26px 26px 22px 30px;
+  padding: 26px 26px 22px;
   border: 1px solid var(--line-2);
   border-radius: var(--radius);
   background: var(--panel);
   overflow: hidden;
-}
-
-.lead::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background: linear-gradient(180deg, var(--purple), var(--green));
 }
 
 .lead-title {
@@ -1309,7 +1291,6 @@ button {
   margin: 20px 0 26px;
   padding: 14px 16px;
   border: 1px solid rgba(255, 92, 122, 0.26);
-  border-left: 3px solid var(--down);
   border-radius: 10px;
   background: var(--down-soft);
   color: #ffd9e0;
