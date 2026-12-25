@@ -15,6 +15,8 @@ const EXTRA_FEEDS = [
 ];
 
 const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
+// 日付が壊れた記事が先頭に居座らないように、1日より先の日付は載せない。
+const MAX_FUTURE_MS = 24 * 60 * 60 * 1000;
 const SOLANA_KEYWORD = /solana|ソラナ|\$SOL|\bSOL\b/i;
 const SUMMARY_LENGTH = 140;
 const REQUEST_HEADERS = { 'user-agent': 'Mozilla/5.0 (compatible; SolanaInfoJP/1.0)' };
@@ -35,11 +37,16 @@ function categorize(title) {
   return 'エコシステム';
 }
 
+// 範囲外の文字番号は例外になり、フィード全体が読めなくなるので、空にする。
+function codePoint(n) {
+  return n <= 0x10ffff ? String.fromCodePoint(n) : '';
+}
+
 function decodeXml(text) {
   return text
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => codePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => codePoint(Number(dec)))
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
     .replace(/&lt;/g, '<')
@@ -80,13 +87,14 @@ function firstImage(html) {
 }
 
 function makeItem({ title, url, source, pub, summary, image = '' }) {
-  if (!title || !url) return null;
+  if (!title || !/^https?:\/\//i.test(url)) return null;
   if (/\p{Extended_Pictographic}/u.test(title)) return null;
   if (!SOLANA_KEYWORD.test(title)) return null;
 
   const time = new Date(pub);
   if (Number.isNaN(time.getTime())) return null;
   if (Date.now() - time.getTime() > MAX_AGE_MS) return null;
+  if (time.getTime() - Date.now() > MAX_FUTURE_MS) return null;
 
   const jst = new Date(time.getTime() + 9 * 60 * 60 * 1000);
   const cleanSummary = summarize(summary || '');

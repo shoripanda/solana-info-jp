@@ -42,11 +42,16 @@ async function fetchText(url, headers = {}) {
   }
 }
 
+// 範囲外の文字番号は例外になり、フィード全体が読めなくなるので、空にする。
+function codePoint(n) {
+  return n <= 0x10ffff ? String.fromCodePoint(n) : '';
+}
+
 function decodeXml(text) {
   return text
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => codePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => codePoint(Number(dec)))
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
     .replace(/&lt;/g, '<')
@@ -68,6 +73,20 @@ function clip(text, max = 120) {
   const cut = text.slice(0, max);
   const end = Math.max(cut.lastIndexOf('。'), cut.lastIndexOf('. '), cut.lastIndexOf(' '));
   return end > max * 0.5 ? `${cut.slice(0, end).trim()}…` : `${cut}…`;
+}
+
+// 1件ずつ変換する。形が壊れた項目だけを飛ばし、残りは使う。
+function convertEach(list, convert) {
+  const out = [];
+  for (const raw of Array.isArray(list) ? list : []) {
+    try {
+      const item = convert(raw);
+      if (item) out.push(item);
+    } catch {
+      /* 次の項目へ */
+    }
+  }
+  return out;
 }
 
 function jstDate(value) {
@@ -96,36 +115,34 @@ async function searchGithub(query, type, { minStars = 20, sort = 'stars', perPag
   }
   if (!res || !res.ok) throw new Error(`github status ${res ? res.status : 'error'}`);
   const data = await res.json();
-  return (data.items || [])
-    .filter((r) => {
-      if (r.archived || r.disabled || r.stargazers_count < minStars) return false;
-      // 名前・説明・トピックのどれかに Solana 関連の言葉があるものだけにする。
-      const text = `${r.full_name} ${r.description || ''} ${(r.topics || []).join(' ')}`;
-      if (!SOLANA_RELEVANT.test(text)) return false;
-      // 説明が空、または短すぎるものは中身が分からないので省く。
-      if (!r.description || r.description.trim().length < 12) return false;
-      // まとめサイト系の一覧リポジトリは、スキルや MCP 本体ではないので省く。
-      if (/\bawesome\b|curated (map|list)|collection of|list of/i.test(`${r.full_name} ${r.description}`)) return false;
-      // 名前か説明に MCP またはスキルの言葉があるものだけにする。
-      return /\bmcp\b|model context protocol|skills?\b|skill\.md/i.test(`${r.full_name} ${r.description}`);
-    })
-    .map((r) => {
-      const desc = r.description || '';
-      const isMcp = /\bmcp\b|model context protocol/i.test(`${r.full_name} ${desc}`);
-      const isSkill = /skills?\b|skill\.md/i.test(`${r.full_name} ${desc}`);
-      // 中身に合わせて種類を決め直す。
-      const kind = isMcp && !isSkill ? 'MCPサーバー' : isSkill && !isMcp ? 'スキル' : type;
-      return {
-        name: r.full_name,
-        url: r.html_url,
-        description: clip(desc, 100),
-        stars: r.stargazers_count,
-        language: r.language || '',
-        topics: (r.topics || []).slice(0, 4),
-        updatedAt: (r.pushed_at || '').slice(0, 10),
-        type: kind,
-      };
-    });
+  return convertEach(data.items, (r) => {
+    if (r.archived || r.disabled || r.stargazers_count < minStars) return null;
+    // 名前・説明・トピックのどれかに Solana 関連の言葉があるものだけにする。
+    const text = `${r.full_name} ${r.description || ''} ${(r.topics || []).join(' ')}`;
+    if (!SOLANA_RELEVANT.test(text)) return null;
+    // 説明が空、または短すぎるものは中身が分からないので省く。
+    if (!r.description || r.description.trim().length < 12) return null;
+    // まとめサイト系の一覧リポジトリは、スキルや MCP 本体ではないので省く。
+    if (/\bawesome\b|curated (map|list)|collection of|list of/i.test(`${r.full_name} ${r.description}`)) return null;
+    // 名前か説明に MCP またはスキルの言葉があるものだけにする。
+    if (!/\bmcp\b|model context protocol|skills?\b|skill\.md/i.test(`${r.full_name} ${r.description}`)) return null;
+
+    const desc = r.description || '';
+    const isMcp = /\bmcp\b|model context protocol/i.test(`${r.full_name} ${desc}`);
+    const isSkill = /skills?\b|skill\.md/i.test(`${r.full_name} ${desc}`);
+    // 中身に合わせて種類を決め直す。
+    const kind = isMcp && !isSkill ? 'MCPサーバー' : isSkill && !isMcp ? 'スキル' : type;
+    return {
+      name: r.full_name,
+      url: r.html_url,
+      description: clip(desc, 100),
+      stars: r.stargazers_count,
+      language: r.language || '',
+      topics: (r.topics || []).slice(0, 4),
+      updatedAt: (r.pushed_at || '').slice(0, 10),
+      type: kind,
+    };
+  });
 }
 
 // GitHub が一時的に使えないとき（キャッシュも無いとき）に出す予備の一覧。
@@ -209,7 +226,8 @@ const HACKATHON_STATUS = {
 
 function isoDate(value) {
   if (typeof value !== 'string') return '';
-  return value.startsWith('$D') ? value.slice(2) : value;
+  const date = value.startsWith('$D') ? value.slice(2) : value;
+  return Number.isNaN(new Date(date).getTime()) ? '' : date;
 }
 
 function parseHackathonHtml(html) {
@@ -257,29 +275,28 @@ function getHackathons() {
   return cached('hackathons', async () => {
     const html = await fetchText('https://hackathons.solana.com/hackathons');
     const statusOrder = ['active', 'judging', 'scheduled', 'funding', 'completed'];
-    const list = parseHackathonHtml(html)
-      .map((h) => {
-        const prizes = Array.isArray(h.main_track_prizes) ? h.main_track_prizes : [];
-        const prizeUsd = prizes.reduce((sum, p) => sum + (Number(p.amount_usdc) || 0), 0) / 100;
-        const goalUsd = (Number(h.funding_goal) || 0) / 100;
-        return {
-          id: h.slug,
-          title: h.title,
-          url: `https://hackathons.solana.com/hackathons/${h.slug}`,
-          status: h.status,
-          statusLabel: HACKATHON_STATUS[h.status] || h.status,
-          description: clip(plainText(h.description || ''), 120),
-          start: isoDate(h.launch_date),
-          deadline: isoDate(h.submission_deadline),
-          image: h.banner_image_url
-            ? h.banner_image_url.startsWith('http')
-              ? h.banner_image_url
-              : `https://hackathons.solana.com${h.banner_image_url}`
-            : '',
-          prizeUsd: prizeUsd > 0 ? prizeUsd : 0,
-          goalUsd: prizeUsd > 0 ? 0 : goalUsd,
-        };
-      })
+    const list = convertEach(parseHackathonHtml(html), (h) => {
+      const prizes = Array.isArray(h.main_track_prizes) ? h.main_track_prizes : [];
+      const prizeUsd = prizes.reduce((sum, p) => sum + (Number(p.amount_usdc) || 0), 0) / 100;
+      const goalUsd = (Number(h.funding_goal) || 0) / 100;
+      return {
+        id: h.slug,
+        title: h.title,
+        url: `https://hackathons.solana.com/hackathons/${h.slug}`,
+        status: h.status,
+        statusLabel: HACKATHON_STATUS[h.status] || h.status,
+        description: clip(plainText(h.description || ''), 120),
+        start: isoDate(h.launch_date),
+        deadline: isoDate(h.submission_deadline),
+        image: h.banner_image_url
+          ? h.banner_image_url.startsWith('http')
+            ? h.banner_image_url
+            : `https://hackathons.solana.com${h.banner_image_url}`
+          : '',
+        prizeUsd: prizeUsd > 0 ? prizeUsd : 0,
+        goalUsd: prizeUsd > 0 ? 0 : goalUsd,
+      };
+    })
       .sort((a, b) => {
         const d = statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status);
         if (d !== 0) return d;
@@ -346,11 +363,13 @@ function getProducts() {
     for (const r of settled) {
       if (r.status !== 'fulfilled') continue;
       for (const item of r.value) {
-        if (!item.title || !item.url) continue;
+        if (!item.title || !/^https?:\/\//i.test(item.url)) continue;
         if (known.has(item.url) || seen.has(item.url)) continue;
         if (!PRODUCT_KEYWORD.test(item.title) || PRODUCT_EXCLUDE.test(item.title)) continue;
         if (!item.publishedAt) continue;
-        if (Date.now() - new Date(item.publishedAt).getTime() > PRODUCT_MAX_AGE) continue;
+        const age = Date.now() - new Date(item.publishedAt).getTime();
+        // 古い記事と、日付が壊れて1日より先になっている記事は載せない。
+        if (age > PRODUCT_MAX_AGE || age < -24 * 60 * 60 * 1000) continue;
         seen.add(item.url);
         items.push({
           title: item.title,
@@ -376,27 +395,26 @@ async function geckoTerminalTrending() {
     accept: 'application/json',
   });
   const data = JSON.parse(text);
-  return (data.data || [])
-    .map((p) => {
-      const a = p.attributes || {};
-      const base =
-        p.relationships && p.relationships.base_token && p.relationships.base_token.data
-          ? p.relationships.base_token.data.id
-          : '';
-      const symbol = String(a.name || '').split(' / ')[0];
-      return {
-        symbol,
-        pair: a.name || symbol,
-        mint: String(base).startsWith('solana_') ? base.slice(7) : '',
-        pool: a.address || '',
-        image: '',
-        priceUsd: Number(a.base_token_price_usd),
-        change24: Number(a.price_change_percentage && a.price_change_percentage.h24),
-        marketCapUsd: Number(a.fdv_usd) || Number(a.market_cap_usd) || 0,
-        volume24: Number(a.volume_usd && a.volume_usd.h24) || 0,
-        createdAt: a.pool_created_at || '',
-      };
-    })
+  return convertEach(data.data, (p) => {
+    const a = p.attributes || {};
+    const base =
+      p.relationships && p.relationships.base_token && p.relationships.base_token.data
+        ? p.relationships.base_token.data.id
+        : '';
+    const symbol = String(a.name || '').split(' / ')[0];
+    return {
+      symbol,
+      pair: a.name || symbol,
+      mint: String(base).startsWith('solana_') ? base.slice(7) : '',
+      pool: a.address || '',
+      image: '',
+      priceUsd: Number(a.base_token_price_usd),
+      change24: Number(a.price_change_percentage && a.price_change_percentage.h24),
+      marketCapUsd: Number(a.fdv_usd) || Number(a.market_cap_usd) || 0,
+      volume24: Number(a.volume_usd && a.volume_usd.h24) || 0,
+      createdAt: a.pool_created_at || '',
+    };
+  })
     .filter((t) => t.symbol && Number.isFinite(t.priceUsd) && t.priceUsd > 0)
     .slice(0, 6);
 }
@@ -406,7 +424,7 @@ async function dexScreenerTrending() {
   const profilesText = await fetchText('https://api.dexscreener.com/token-profiles/latest/v1');
   const profiles = JSON.parse(profilesText);
   const solanaProfiles = (Array.isArray(profiles) ? profiles : [])
-    .filter((p) => p.chainId === 'solana' && p.tokenAddress)
+    .filter((p) => p && p.chainId === 'solana' && p.tokenAddress)
     .slice(0, 10);
   if (!solanaProfiles.length) return [];
 
@@ -415,32 +433,31 @@ async function dexScreenerTrending() {
   const pairs = JSON.parse(pairsText);
   const best = new Map();
   for (const pair of Array.isArray(pairs) ? pairs : []) {
-    const mint = pair.baseToken && pair.baseToken.address;
+    const mint = pair && pair.baseToken && pair.baseToken.address;
     if (!mint) continue;
     const volume = Number(pair.volume && pair.volume.h24) || 0;
     const prev = best.get(mint);
     if (!prev || volume > (Number(prev.volume && prev.volume.h24) || 0)) best.set(mint, pair);
   }
 
-  return solanaProfiles
-    .map((profile) => {
-      const pair = best.get(profile.tokenAddress);
-      if (!pair) return null;
-      const base = pair.baseToken || {};
-      return {
-        symbol: base.symbol || '',
-        pair: `${base.symbol || ''} / ${(pair.quoteToken && pair.quoteToken.symbol) || ''}`,
-        mint: base.address || profile.tokenAddress,
-        pool: pair.pairAddress || '',
-        image: (pair.info && pair.info.imageUrl) || profile.icon || '',
-        priceUsd: Number(pair.priceUsd),
-        change24: Number(pair.priceChange && pair.priceChange.h24),
-        marketCapUsd: Number(pair.marketCap) || Number(pair.fdv) || 0,
-        volume24: Number(pair.volume && pair.volume.h24) || 0,
-        createdAt: pair.pairCreatedAt ? new Date(pair.pairCreatedAt).toISOString() : '',
-      };
-    })
-    .filter((t) => t && t.symbol && Number.isFinite(t.priceUsd) && t.priceUsd > 0)
+  return convertEach(solanaProfiles, (profile) => {
+    const pair = best.get(profile.tokenAddress);
+    if (!pair) return null;
+    const base = pair.baseToken || {};
+    return {
+      symbol: base.symbol || '',
+      pair: `${base.symbol || ''} / ${(pair.quoteToken && pair.quoteToken.symbol) || ''}`,
+      mint: base.address || profile.tokenAddress,
+      pool: pair.pairAddress || '',
+      image: (pair.info && pair.info.imageUrl) || profile.icon || '',
+      priceUsd: Number(pair.priceUsd),
+      change24: Number(pair.priceChange && pair.priceChange.h24),
+      marketCapUsd: Number(pair.marketCap) || Number(pair.fdv) || 0,
+      volume24: Number(pair.volume && pair.volume.h24) || 0,
+      createdAt: Number.isFinite(pair.pairCreatedAt) ? new Date(pair.pairCreatedAt).toISOString() : '',
+    };
+  })
+    .filter((t) => t.symbol && Number.isFinite(t.priceUsd) && t.priceUsd > 0)
     .slice(0, 6);
 }
 
