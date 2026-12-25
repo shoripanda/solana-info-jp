@@ -41,7 +41,9 @@
           </span>
         </a>
         <nav class="nav" aria-label="ページ内メニュー">
+          <a href="#pulse" data-spy="pulse">状況</a>
           <a href="#news" data-spy="news">ニュース</a>
+          <a href="#dev" data-spy="dev">開発</a>
           <a href="#products" data-spy="products">プロダクト</a>
           <a href="#skills" data-spy="skills">スキル・MCP</a>
           <a href="#hackathons" data-spy="hackathons">ハッカソン</a>
@@ -63,7 +65,7 @@
             </p>
             <h1 id="hero-title"><span class="h1-line">速いチェーンに、</span><br /><span class="h1-line">速い情報を。</span></h1>
             <p class="hero-lead">
-              Solana のニュース、新プロダクト、AI 向けスキルと MCP、ミームコインの動きを日本語でまとめています。AI エージェントが自律的に情報を集めるためのハブとして作っています。
+              Solana のいまの状況、ニュース、開発の動き、新プロダクト、AI 向けスキルと MCP、ミームコインを日本語でまとめています。AI エージェントが自律的に情報を集めるためのハブとして作っています。
             </p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="#news">今日のニュースを読む</a>
@@ -96,6 +98,41 @@
         <button class="ticker-toggle" id="ticker-toggle" type="button">止める</button>
       </div>
 
+      <section class="section" id="pulse" aria-labelledby="pulse-title">
+        <div class="wrap">
+          <header class="section-head">
+            <div class="section-title-row">
+              <h2 id="pulse-title">いまのソラナ</h2>
+              <span class="live-note" id="pulse-status" role="status"></span>
+            </div>
+            <p class="section-desc">
+              お金と利用がどれだけ動いているかを、4つの数字で見ます。金額は米ドル建てで、線は直近30日の動きです。
+            </p>
+          </header>
+          <div class="pulse-grid" id="pulse-grid"></div>
+          <dl class="pulse-strip">
+            <div>
+              <dt>稼働状況</dt>
+              <dd id="pulse-health">—</dd>
+            </div>
+            <div>
+              <dt>エポック</dt>
+              <dd id="pulse-epoch">—</dd>
+              <dd class="pulse-bar" aria-hidden="true"><span id="pulse-epoch-bar"></span></dd>
+            </div>
+            <div>
+              <dt>取引の速さ</dt>
+              <dd id="pulse-tps">—</dd>
+            </div>
+          </dl>
+          <p class="entry-note">
+            金額は
+            <a href="https://defillama.com/chain/solana" target="_blank" rel="noopener noreferrer">DefiLlama<span class="ext" aria-hidden="true">↗</span><span class="sr-only">（新しいタブで開く）</span></a>、稼働状況は
+            <a href="https://status.solana.com/" target="_blank" rel="noopener noreferrer">Solana Status<span class="ext" aria-hidden="true">↗</span><span class="sr-only">（新しいタブで開く）</span></a>、エポックと取引の速さは公開 RPC から取得しています。集計のしかたで、ほかのサイトと数字が違うことがあります。
+          </p>
+        </div>
+      </section>
+
       <section class="section" id="news" aria-labelledby="news-title">
         <div class="wrap">
           <header class="section-head">
@@ -114,6 +151,33 @@
           <p class="entry-note">
             ※ ニュースの要約は配信元の説明文から自動で作っています。詳しくは元記事で確認してください。
           </p>
+        </div>
+      </section>
+
+      <section class="section" id="dev" aria-labelledby="dev-title">
+        <div class="wrap">
+          <header class="section-head">
+            <div class="section-title-row">
+              <h2 id="dev-title">開発の動き</h2>
+              <span class="live-note" id="dev-status" role="status"></span>
+            </div>
+            <p class="section-desc">
+              Solana の仕様は、SIMD という提案書を GitHub で話し合って決めます。最近動きのあった提案と、バリデーター用ソフトの新しい版を並べました。
+            </p>
+          </header>
+          <div class="dev-grid">
+            <div>
+              <h3 class="sub-title">動きのあった提案</h3>
+              <div id="dev-simds"></div>
+            </div>
+            <div>
+              <h3 class="sub-title">バリデーター用ソフトの新しい版</h3>
+              <div id="dev-releases"></div>
+              <p class="entry-note">
+                Agave と Firedancer は、バリデーターを動かすソフトです。安定版はメインネット向け、テスト版は試験用のネットワーク向けに出ています。
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 

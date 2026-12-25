@@ -1,4 +1,5 @@
 import {
+  DEV_FALLBACK,
   DISCLAIMER,
   EDITORIAL_POLICY,
   HACKATHONS,
@@ -14,6 +15,8 @@ import {
   PRIVACY,
   HISTORY,
   PRODUCTS,
+  PULSE_FALLBACK,
+  SIMD_NOTES,
   SKILLS,
   SOL_FALLBACK,
   SOURCES,
@@ -821,6 +824,130 @@ function renderLiveHackathons(items) {
   $('#hackathon-live-status').textContent = 'hackathons.solana.com から自動取得';
 }
 
+/* ---------- いまのソラナ（指標） ---------- */
+
+const PULSE_METRICS = [
+  ['tvl', '預かり資産（TVL）', 'DeFi のアプリに預けられている資産の合計'],
+  ['stables', 'ステーブルコイン', 'Solana の上で発行されている残高'],
+  ['dex', 'DEX の取引高', '分散型取引所での直近24時間の売買額'],
+  ['fees', '手数料', '利用者がアプリとチェーンに払った直近24時間の額'],
+];
+const CHANGE_BASIS = { 'week-ago': '7日前より', 'week-over-week': '前の週より' };
+
+// 金額を日本語の単位で表す。数字と単位は大きさを変えて表示するので分けて返す。
+function usdParts(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return ['—', ''];
+  if (n >= 1e8) return [(n / 1e8).toFixed(1), '億ドル'];
+  if (n >= 1e4) return [Math.round(n / 1e4).toLocaleString('en-US'), '万ドル'];
+  return [Math.round(n).toLocaleString('en-US'), 'ドル'];
+}
+
+// 30日の動き。増減の色は直近7日の差と食い違うことがあるので、線には付けない。
+function trendSvg(values) {
+  if (!Array.isArray(values) || values.length < 2) return '';
+  const min = Math.min(...values);
+  const span = Math.max(...values) - min || 1;
+  const points = values
+    .map((v, i) => `${((i / (values.length - 1)) * 120).toFixed(1)},${(38 - ((v - min) / span) * 36).toFixed(1)}`)
+    .join(' ');
+  return `<svg class="pulse-trend" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"><polyline points="${points}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+function renderPulse(chain) {
+  $('#pulse-grid').innerHTML = PULSE_METRICS.map(([key, label, about]) => {
+    const m = chain[key];
+    if (!m) {
+      return `<div class="pulse-item"><p class="fact-label">${label}</p><p class="pulse-value">—</p><p class="fact-note">いまは取得できていません。</p></div>`;
+    }
+    const [num, unit] = usdParts(m.usd);
+    const change = Number.isFinite(m.change)
+      ? `<p class="pulse-change ${pctClass(m.change)}">${CHANGE_BASIS[m.basis] || ''} ${fmtPct(m.change)}</p>`
+      : '';
+    const top = Array.isArray(m.top) && m.top.length ? `<br />多い順：${m.top.map(esc).join('、')}` : '';
+    return `
+      <div class="pulse-item">
+        <p class="fact-label">${label}</p>
+        <p class="pulse-value">${esc(num)}<span>${unit}</span></p>
+        ${change}
+        ${trendSvg(m.series)}
+        <p class="fact-note">${about}${top}</p>
+      </div>`;
+  }).join('');
+
+  const health = $('#pulse-health');
+  const st = chain.status;
+  if (!st) {
+    health.textContent = '—';
+    health.className = '';
+    return;
+  }
+  const incident = Array.isArray(st.incidents) && st.incidents[0];
+  health.className = st.indicator === 'none' ? 'is-ok' : 'is-warn';
+  health.innerHTML =
+    esc(st.label) +
+    (incident && incident.url
+      ? `<br /><a class="entry-link" href="${esc(incident.url)}" target="_blank" rel="noopener noreferrer">${esc(incident.name)} ${extIcon}</a>`
+      : '');
+}
+
+/* ---------- 開発の動き（提案とバリデーター用ソフト） ---------- */
+
+function isoDay(iso) {
+  // 日本時間の日付にする。
+  const t = new Date(iso).getTime();
+  return Number.isNaN(t) ? '' : new Date(t + 9 * 3600000).toISOString().slice(0, 10);
+}
+
+function renderDev(dev) {
+  const simds = Array.isArray(dev.simds) ? dev.simds : [];
+  $('#dev-simds').innerHTML =
+    simds
+      .map((s) => {
+        const day = isoDay(s.updatedAt);
+        const note = s.note || SIMD_NOTES[s.number] || '';
+        const link = `<a class="entry-title-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)} ${extIcon}</a>`;
+        return `
+      <article class="entry dev-item">
+        <div class="meta-row">
+          <span class="tag tag-mcp">${esc(s.simd)}</span>
+          ${s.isNew ? '<span class="tag tag-official">新しい提案</span>' : ''}
+          ${day ? `<time datetime="${day}">${fmtDate(day)}に更新</time>` : ''}
+        </div>
+        ${note ? `<p class="dev-note">${esc(note)}</p><h4 class="dev-title">${link}</h4>` : `<h4 class="dev-title is-main">${link}</h4>`}
+      </article>`;
+      })
+      .join('') || '<p class="empty">いまは取得できていません。</p>';
+
+  const releases = Array.isArray(dev.releases) ? dev.releases : [];
+  $('#dev-releases').innerHTML =
+    releases
+      .map((r) => {
+        const day = isoDay(r.publishedAt);
+        return `
+      <article class="entry dev-release">
+        <div class="meta-row">
+          <span class="tag ${r.channel === '安定版' ? 'tag-official' : 'tag-neutral'}">${esc(r.channel)}</span>
+          ${day ? `<time datetime="${day}">${fmtDate(day)}</time>` : ''}
+        </div>
+        <h4><a class="entry-title-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.client)} <span class="dev-tag">${esc(r.tag)}</span> ${extIcon}</a></h4>
+      </article>`;
+      })
+      .join('') || '<p class="empty">いまは取得できていません。</p>';
+}
+
+// 指標と開発の動きは、取得できたときだけ描き直す。取れないときは前の表示を残す。
+function paintBoard(statusId, base, info, render, data) {
+  if (!data) return;
+  try {
+    render(data);
+    $(`#${statusId}`).textContent = base;
+    paintSectionStatus(statusId, info || {});
+  } catch {
+    // 表示に失敗しても、ほかの欄は更新する
+  }
+}
+
 const UPDATES_REFRESH_MS = 5 * 60 * 1000;
 
 const LIVE_SECTIONS = [
@@ -854,6 +981,9 @@ async function loadUpdates() {
         // 1つの欄の表示に失敗しても、ほかの欄は更新する
       }
     }
+    const info = data.sections || {};
+    paintBoard('pulse-status', 'DefiLlama・Solana Status から自動取得', info.chain, renderPulse, data.chain);
+    paintBoard('dev-status', 'GitHub から自動取得', info.dev, renderDev, data.dev);
   } catch {
     // 取得できないときは、前回表示した内容をそのまま残す
   }
@@ -965,6 +1095,36 @@ function paintSlot() {
   $('#chain-slot').textContent = slot.toLocaleString('en-US');
 }
 
+// エポックの進み具合。残り時間は、1スロット 0.4 秒として見積もる。
+function paintEpoch(info) {
+  const index = Number(info.slotIndex);
+  const total = Number(info.slotsInEpoch);
+  if (!Number.isFinite(index) || !(total > 0)) return;
+  const ratio = Math.min(1, Math.max(0, index / total));
+  const hours = ((total - index) * SLOT_MS) / 3600000;
+  const left = hours >= 1 ? `約${Math.round(hours)}時間` : `約${Math.max(1, Math.round(hours * 60))}分`;
+  $('#pulse-epoch').textContent = `${info.epoch}（${Math.floor(ratio * 100)}% 経過・次まで${left}）`;
+  $('#pulse-epoch-bar').style.width = `${(ratio * 100).toFixed(1)}%`;
+}
+
+// 直近1分の取引数から、1秒あたりの件数を出す。バリデーターの投票は数えない。
+async function loadSpeed(endpoint) {
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getRecentPerformanceSamples', params: [1] }),
+    });
+    if (!res.ok) return;
+    const sample = ((await res.json()).result || [])[0];
+    const tps = sample && Number(sample.numNonVoteTransactions) / Number(sample.samplePeriodSecs);
+    if (!Number.isFinite(tps) || tps <= 0) return;
+    $('#pulse-tps').textContent = `1秒に約${Math.round(tps).toLocaleString('en-US')}件（投票を除く）`;
+  } catch {
+    // 取得できないときは、前の表示のままにする
+  }
+}
+
 const RPC_ENDPOINTS = [
   'https://solana-rpc.publicnode.com',
   'https://api.mainnet-beta.solana.com',
@@ -989,6 +1149,8 @@ async function loadChain() {
       };
       $('#chain-epoch').textContent = String(info.epoch);
       paintSlot();
+      paintEpoch(info);
+      loadSpeed(endpoint);
       return;
     } catch {
       // 次の接続先を試す
@@ -1049,6 +1211,11 @@ function init() {
   renderTicker();
   setupTickerToggle();
   paintSolBoard(SOL_FALLBACK, null);
+
+  renderPulse(PULSE_FALLBACK.chain);
+  $('#pulse-status').textContent = `参考値（${fmtDate(PULSE_FALLBACK.date)}時点）`;
+  renderDev(DEV_FALLBACK.dev);
+  $('#dev-status').textContent = `参考情報（${fmtDate(DEV_FALLBACK.date)}時点）`;
 
   syncNewsFilters();
   renderNews();
