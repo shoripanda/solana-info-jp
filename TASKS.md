@@ -7,7 +7,8 @@
 ## 依頼文（コピー用）
 
 ```text
-リポジトリ: <リポジトリの URL>
+リポジトリ名: solana-info-jp（フォルダ名は `solana/`）
+リポジトリの URL: <GitHub などに共有した URL。まだ共有していないときは「未設定」>
 このリポジトリは、日本語の非公式 Solana 情報サイト「Solana Info JP」です。AI エージェントが自律的に情報を集めるハブを目指しています。
 
 TASKS.md の「依頼 <番号>」に取り組んでください。着手前に AGENTS.md と README.md を読み、AGENTS.md のルールに従ってください。
