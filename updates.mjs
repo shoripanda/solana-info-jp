@@ -1,9 +1,10 @@
 /* ---------- 各セクションの自動更新データ ---------- */
 /* ローカルの server.mjs と公開用の sites/worker.mjs から使う。 */
 /* スキル・MCP: GitHub 検索 / ハッカソン: hackathons.solana.com / */
-/* 新着プロダクト: フィード / 話題のトークン: GeckoTerminal */
+/* 新着プロダクト: フィード / 話題のトークン: GeckoTerminal / */
+/* チェーンの指標: DefiLlama と status.solana.com / 開発の動き: GitHub */
 
-import { PRODUCTS } from './data.js';
+import { PRODUCTS, SIMD_NOTES } from './data.js';
 
 const REQUEST_HEADERS = { 'user-agent': 'Mozilla/5.0 (compatible; SolanaInfoJP/1.0)' };
 const TTL = {
@@ -11,6 +12,8 @@ const TTL = {
   hackathons: 10 * 60 * 1000,
   products: 10 * 60 * 1000,
   trending: 5 * 60 * 1000,
+  chain: 15 * 60 * 1000,
+  dev: 30 * 60 * 1000,
 };
 
 // 取得に失敗したあと、次に取りに行くまでの間隔。止まっている取得元を毎回待たないようにする。
@@ -28,7 +31,7 @@ function section(items, { at = 0, stale = false, snapshotDate = '' } = {}) {
   return { items, info };
 }
 
-async function cached(key, loader, fallback = null) {
+async function cached(key, loader, fallback = null, empty = []) {
   const hit = cache[key];
   if (hit && Date.now() - hit.at < TTL[key]) return section(hit.data, { at: hit.at });
 
@@ -55,7 +58,7 @@ async function cached(key, loader, fallback = null) {
   // 取得に失敗したときは、前回の結果を使う。無ければ予備のデータを使う。
   if (hit) return section(hit.data, { at: hit.at, stale: true });
   if (fallback) return section(fallback.items, { stale: true, snapshotDate: fallback.date });
-  return section([], { stale: true });
+  return section(empty, { stale: true });
 }
 
 async function fetchText(url, headers = {}) {
@@ -515,20 +518,187 @@ function getTrending() {
   });
 }
 
+/* ---------- チェーンの指標（DefiLlama と status.solana.com） ---------- */
+
+async function fetchJson(url, headers = {}) {
+  return JSON.parse(await fetchText(url, { accept: 'application/json', ...headers }));
+}
+
+const SERIES_DAYS = 30;
+
+// 日ごとの値の並びから、いまの値・7日前との差・30日分の動きを作る。
+function fromDaily(points) {
+  const series = points.filter((v) => Number.isFinite(v) && v > 0).slice(-SERIES_DAYS);
+  if (series.length < 8) throw new Error('series too short');
+  const usd = series[series.length - 1];
+  const weekAgo = series[series.length - 8];
+  return { usd, change: (usd / weekAgo - 1) * 100, basis: 'week-ago', series };
+}
+
+// 1日の合計（取引高・手数料）。差は「直近7日の合計」と「その前の7日の合計」で比べる。
+function fromOverview(data) {
+  const usd = Number(data && data.total24h);
+  if (!Number.isFinite(usd) || usd <= 0) throw new Error('no total');
+  const change = Number(data.change_7dover7d);
+  const chart = Array.isArray(data.totalDataChart) ? data.totalDataChart : [];
+  const top = convertEach(data.protocols, (p) =>
+    p.name && Number(p.total24h) > 0 ? { name: String(p.name), usd: Number(p.total24h) } : null,
+  )
+    .sort((a, b) => b.usd - a.usd)
+    .slice(0, 3)
+    .map((p) => p.name);
+  return {
+    usd,
+    change: Number.isFinite(change) ? change : null,
+    basis: 'week-over-week',
+    series: convertEach(chart, (row) => (Number(row[1]) > 0 ? Number(row[1]) : null)).slice(-SERIES_DAYS),
+    top,
+  };
+}
+
+const STATUS_LABEL = {
+  none: '障害の報告なし',
+  minor: '一部に不具合の報告あり',
+  major: '大きな障害の報告あり',
+  critical: '重大な障害の報告あり',
+  maintenance: 'メンテナンス中',
+};
+
+async function networkStatus() {
+  const data = await fetchJson('https://status.solana.com/api/v2/summary.json');
+  const indicator = String((data.status && data.status.indicator) || '');
+  if (!STATUS_LABEL[indicator]) throw new Error('unknown status');
+  return {
+    indicator,
+    label: STATUS_LABEL[indicator],
+    incidents: convertEach(data.incidents, (i) =>
+      i.name ? { name: String(i.name), url: /^https:\/\//.test(i.shortlink) ? i.shortlink : '' } : null,
+    ).slice(0, 2),
+  };
+}
+
+function getChain() {
+  return cached(
+    'chain',
+    async () => {
+      const llama = 'https://api.llama.fi';
+      const overview = (kind) =>
+        fetchJson(`${llama}/overview/${kind}/solana?excludeTotalDataChartBreakdown=true`).then(fromOverview);
+      const [tvl, stables, dex, fees, status] = await Promise.allSettled([
+        fetchJson(`${llama}/v2/historicalChainTvl/Solana`).then((rows) =>
+          fromDaily(convertEach(rows, (r) => Number(r.tvl))),
+        ),
+        fetchJson('https://stablecoins.llama.fi/stablecoincharts/Solana').then((rows) =>
+          fromDaily(convertEach(rows, (r) => Number(r.totalCirculatingUSD.peggedUSD))),
+        ),
+        overview('dexs'),
+        overview('fees'),
+        networkStatus(),
+      ]);
+      const value = (r) => (r.status === 'fulfilled' ? r.value : null);
+      const chain = {
+        tvl: value(tvl),
+        stables: value(stables),
+        dex: value(dex),
+        fees: value(fees),
+        status: value(status),
+      };
+      // 1つも取れなかったときは例外にして、前回の結果を使う。
+      if (!Object.values(chain).some(Boolean)) throw new Error('no chain data');
+      return chain;
+    },
+    null,
+    null,
+  );
+}
+
+/* ---------- 開発の動き（仕様の提案とバリデーターの新しい版） ---------- */
+
+const GITHUB_HEADERS = { accept: 'application/vnd.github+json' };
+const SIMD_REPO = 'solana-foundation/solana-improvement-documents';
+const CLIENTS = [
+  { name: 'Agave', repo: 'anza-xyz/agave' },
+  { name: 'Firedancer', repo: 'firedancer-io/firedancer' },
+];
+const NEW_PROPOSAL_MS = 7 * 24 * 60 * 60 * 1000;
+
+async function openProposals() {
+  const pulls = await fetchJson(
+    `https://api.github.com/repos/${SIMD_REPO}/pulls?state=open&sort=updated&direction=desc&per_page=30`,
+    GITHUB_HEADERS,
+  );
+  return convertEach(pulls, (p) => {
+    // 提案の番号が題名にあるものだけにする（依存ライブラリの更新などを除く）。
+    const ids = String(p.title).match(/SIMD-\d{4}/g);
+    if (!ids || p.draft || !/^https:\/\/github\.com\//.test(p.html_url)) return null;
+    const created = new Date(p.created_at).getTime();
+    const updated = new Date(p.updated_at).getTime();
+    if (Number.isNaN(created) || Number.isNaN(updated)) return null;
+    return {
+      number: p.number,
+      simd: ids[0],
+      title: clip(String(p.title).replace(/\s+/g, ' ').trim(), 110),
+      // 日本語の説明は data.js の SIMD_NOTES にあるものだけ付ける。
+      note: SIMD_NOTES[p.number] || '',
+      url: p.html_url,
+      updatedAt: new Date(updated).toISOString(),
+      isNew: Date.now() - created < NEW_PROPOSAL_MS,
+    };
+  }).slice(0, 6);
+}
+
+async function clientReleases({ name, repo }) {
+  const releases = await fetchJson(`https://api.github.com/repos/${repo}/releases?per_page=10`, GITHUB_HEADERS);
+  const list = convertEach(releases, (r) => {
+    const time = new Date(r.published_at).getTime();
+    if (r.draft || !r.tag_name || Number.isNaN(time) || !/^https:\/\/github\.com\//.test(r.html_url)) return null;
+    return {
+      client: name,
+      tag: String(r.tag_name),
+      url: r.html_url,
+      publishedAt: new Date(time).toISOString(),
+      channel: r.prerelease ? 'テスト版' : '安定版',
+    };
+  }).sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1));
+  // いちばん新しい安定版と、いちばん新しいテスト版を1つずつ。
+  return ['安定版', 'テスト版'].map((c) => list.find((r) => r.channel === c)).filter(Boolean);
+}
+
+function getDev() {
+  return cached(
+    'dev',
+    async () => {
+      const [simds, ...clients] = await Promise.allSettled([openProposals(), ...CLIENTS.map(clientReleases)]);
+      const dev = {
+        simds: simds.status === 'fulfilled' ? simds.value : [],
+        releases: clients.flatMap((r) => (r.status === 'fulfilled' ? r.value : [])),
+      };
+      if (!dev.simds.length && !dev.releases.length) throw new Error('no dev data');
+      return dev;
+    },
+    null,
+    null,
+  );
+}
+
 /* ---------- まとめて返す ---------- */
 
 export async function getUpdates() {
-  const [skills, hackathons, products, trending] = await Promise.all([
+  const [skills, hackathons, products, trending, chain, dev] = await Promise.all([
     getSkills(),
     getHackathons(),
     getProducts(),
     getTrending(),
+    getChain(),
+    getDev(),
   ]);
   const sections = {
     skills: skills.info,
     hackathons: hackathons.info,
     products: products.info,
     trending: trending.info,
+    chain: chain.info,
+    dev: dev.info,
   };
   const infos = Object.values(sections);
   const times = infos.map((s) => s.updatedAt).filter(Boolean).sort();
@@ -541,6 +711,9 @@ export async function getUpdates() {
     hackathons: hackathons.items,
     products: products.items,
     trending: trending.items,
+    // 指標と開発の動きは、取得できていないとき null になる。
+    chain: chain.items,
+    dev: dev.items,
   };
   return infos.some((s) => s.stale) ? { ...payload, stale: true } : payload;
 }

@@ -81,6 +81,10 @@ export const PRIVACY = [
 export const HISTORY = [
   {
     date: '2026-12-25',
+    text: '「いまのソラナ」（預かり資産・ステーブルコイン・取引高・手数料・稼働状況）と「開発の動き」（仕様の提案とバリデーター用ソフトの新しい版）の欄を追加しました。',
+  },
+  {
+    date: '2026-12-25',
     text: '自動取得に失敗したときの表示を直しました。各欄に実際に取得できた時刻を出し、前回の結果や予備の一覧はそう分かるようにしました。',
   },
   {
@@ -101,6 +105,108 @@ export const HERO_STATS = [
   { label: 'ポスト量子対応', value: '2027年2月目標', note: '資産の安全とコンセンサスの安全を前倒し' },
   { label: 'ミームコイン市場', value: '$18.3B', note: '2024年のピーク比 −88%（12月20日）' },
 ];
+
+// 仕様の提案（SIMD）の日本語の説明。鍵は GitHub のプルリクエスト番号。
+// 提案の本文を読んで確かめた内容だけを書く。説明が無い提案は、英語の題名だけで表示される。
+export const SIMD_NOTES = {
+  794: 'v1 トランザクションの仕様書に、実装がすでに守っている検査のルールを2つ書き足します。動作は変わりません。',
+  793: 'メインネットで有効になった6件の提案（SIMD-0433 など）の状態を「有効化済み」に書き換えます。',
+  792: 'ブロックの中の取引をまとめるハッシュを、署名ごとから取引ごとに変えます。確定したブロックの署名を外して保管でき、履歴の保存に使う容量が減ります。',
+  791: 'v1・v2 形式のトランザクションの上限を、8,192 バイトから 12,288 バイトに広げます。耐量子の署名は大きいので、本文に使える分を残すためです。',
+  675: 'ブロックを作る順番（リーダーの順番）を、地理的に近いバリデーターが続くように並べ替えます。引き継ぎの遅れを減らすためで、各バリデーターの担当回数は変わりません。',
+  568: 'secp256k1・secp256r1・ed25519 の署名を確かめるプリコンパイルを廃止します。',
+  503: 'Rent や Clock などのシステム変数（Sysvar）を、プログラムから直接読めるようにします。読み出しにかかる計算コストが下がります。',
+};
+
+// 指標と開発の動きの参考値。自動取得できないとき（静的配信など）に表示する。
+// 下の日付に DefiLlama・status.solana.com・GitHub から取得した値。
+export const PULSE_FALLBACK = {"date":"2026-12-25","chain":{"tvl":{"usd":4116990911,"change":5.34,"basis":"week-ago","series":[4628400000,4674870000,4660800000,4594270000,4637370000,4687110000,4702320000,4665480000,4490240000,4002210000,4035420000,4181500000,4108920000,4145950000,4256380000,4028410000,3998370000,4004430000,4006810000,3899430000,3863030000,3851050000,3908450000,4028610000,4064630000,4023480000,3952820000,4027010000,4020660000,4116990000]},"stables":{"usd":12793194948,"change":-1.68,"basis":"week-ago","series":[13253220000,12608440000,13304700000,13123480000,12800740000,12595860000,12766500000,12712060000,12484700000,12329860000,12238230000,12359170000,13310570000,13408310000,13620530000,13172830000,13205050000,13249960000,13262930000,13094510000,13083050000,13043590000,13011840000,12873420000,12872750000,12749220000,12731900000,12772020000,12652150000,12793190000]},"dex":{"usd":1415097489,"change":15.17,"basis":"week-over-week","series":[872090000,1046560000,810610000,959340000,1242640000,1324950000,1181960000,2544840000,2360520000,2237230000,1207280000,1446850000,1048040000,1326350000,1115560000,1116790000,691570000,672980000,985410000,1083200000,1150140000,1067260000,1014530000,855190000,860480000,956140000,1448220000,1244080000,1415100000,1410180000],"top":["Manifest Trade","Orca DEX","PumpSwap"]},"fees":{"usd":5678372,"change":-0.61,"basis":"week-over-week","series":[6420000,5820000,5510000,6250000,7120000,7360000,7190000,10860000,8830000,7070000,5910000,6440000,5860000,6320000,6050000,6520000,5150000,5200000,6110000,5940000,6100000,6180000,6470000,5140000,5350000,5830000,6430000,6390000,5340000,5410000],"top":["PumpSwap","pump.fun","Solana"]},"status":{"indicator":"none","label":"障害の報告なし","incidents":[]}}};
+
+export const DEV_FALLBACK = {
+  "date": "2026-12-25",
+  "dev": {
+    "simds": [
+      {
+        "number": 794,
+        "simd": "SIMD-0385",
+        "title": "SIMD-0385: document two sanitization rules for v1 transactions",
+        "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/794",
+        "updatedAt": "2026-12-25T09:38:37.000Z",
+        "isNew": true
+      },
+      {
+        "number": 793,
+        "simd": "SIMD-0433",
+        "title": "Mark SIMD-0433, 0449, 0460, 0500, 0512 and 0599 as Activated",
+        "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/793",
+        "updatedAt": "2026-12-25T08:33:58.000Z",
+        "isNew": true
+      },
+      {
+        "number": 791,
+        "simd": "SIMD-0791",
+        "title": "SIMD-0791: Increase TxV1 and TxV2 Size Limit to 12 KiB",
+        "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/791",
+        "updatedAt": "2026-12-25T06:27:37.000Z",
+        "isNew": true
+      },
+      {
+        "number": 792,
+        "simd": "SIMD-0792",
+        "title": "SIMD-0792: Message Hash Entry Leaves",
+        "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/792",
+        "updatedAt": "2026-12-25T04:44:43.000Z",
+        "isNew": true
+      },
+      {
+        "number": 745,
+        "simd": "SIMD-0602",
+        "title": "withdraw SIMD-0602",
+        "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/745",
+        "updatedAt": "2026-12-24T00:40:08.000Z",
+        "isNew": false
+      },
+      {
+        "number": 675,
+        "simd": "SIMD-0675",
+        "title": "SIMD-0675: Geo-Aware Leader Schedule",
+        "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/675",
+        "updatedAt": "2026-12-21T22:26:56.000Z",
+        "isNew": false
+      }
+    ],
+    "releases": [
+      {
+        "client": "Agave",
+        "tag": "v4.5.2",
+        "url": "https://github.com/anza-xyz/agave/releases/tag/v4.5.2",
+        "publishedAt": "2026-12-22T06:35:41.000Z",
+        "channel": "安定版"
+      },
+      {
+        "client": "Agave",
+        "tag": "v5.0.0-beta.0",
+        "url": "https://github.com/anza-xyz/agave/releases/tag/v5.0.0-beta.0",
+        "publishedAt": "2026-12-23T03:12:18.000Z",
+        "channel": "テスト版"
+      },
+      {
+        "client": "Firedancer",
+        "tag": "v26.11.5",
+        "url": "https://github.com/firedancer-io/firedancer/releases/tag/v26.11.5",
+        "publishedAt": "2026-12-22T19:04:21.000Z",
+        "channel": "安定版"
+      },
+      {
+        "client": "Firedancer",
+        "tag": "v26.12.1",
+        "url": "https://github.com/firedancer-io/firedancer/releases/tag/v26.12.1",
+        "publishedAt": "2026-12-22T19:04:03.000Z",
+        "channel": "テスト版"
+      }
+    ]
+  }
+};
 
 export const NEWS = [
   {
@@ -958,6 +1064,14 @@ export const MEME_TOOLS = [
 ];
 
 export const SOURCES = [
+  { label: 'DefiLlama（預かり資産・ステーブルコイン・取引高・手数料）', url: 'https://defillama.com/chain/solana' },
+  { label: 'Solana Status（稼働状況）', url: 'https://status.solana.com/' },
+  {
+    label: 'Solana Improvement Documents（仕様の提案）',
+    url: 'https://github.com/solana-foundation/solana-improvement-documents',
+  },
+  { label: 'Agave のリリース', url: 'https://github.com/anza-xyz/agave/releases' },
+  { label: 'Firedancer のリリース', url: 'https://github.com/firedancer-io/firedancer/releases' },
   { label: 'Colosseum Hackathons', url: 'https://colosseum.com/hackathon' },
   {
     label: "Crypto World's Fair 受賞者の発表（Colosseum）",
