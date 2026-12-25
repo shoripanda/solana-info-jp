@@ -267,15 +267,25 @@ function syncNewsFilters() {
   );
 }
 
-function paintNewsStatus() {
-  const status = $('#news-status');
-  if (!status || !newsState.live) return;
-  const at = newsState.updatedAt ? new Date(newsState.updatedAt) : new Date();
-  status.textContent = `${at.toLocaleTimeString('ja-JP', {
+// 取得できた時刻の表示。今日でなければ日付も付け、古い結果が新しく見えないようにする。
+function updatedLabel(iso, stale) {
+  const at = new Date(iso);
+  const sameDay = at.toDateString() === new Date().toDateString();
+  const text = at.toLocaleString('ja-JP', {
+    ...(sameDay ? {} : { month: 'numeric', day: 'numeric' }),
     hour: '2-digit',
     minute: '2-digit',
-  })} 更新${newsState.stale ? '（前回の結果）' : ''}`;
-  status.classList.add('is-live');
+  });
+  return `${text} 更新${stale ? '（前回の結果）' : ''}`;
+}
+
+function paintNewsStatus() {
+  const status = $('#news-status');
+  if (!status) return;
+  status.textContent = newsState.live
+    ? updatedLabel(newsState.updatedAt, newsState.stale)
+    : `参考情報（${META.updated}時点）`;
+  status.classList.toggle('is-live', newsState.live && !newsState.stale);
 }
 
 /* ---------- 新着ニュースの取得（5分ごと） ---------- */
@@ -326,7 +336,7 @@ async function loadNews() {
     const res = await fetch('/api/news', { cache: 'no-store' });
     if (!res.ok) return;
     const data = await res.json();
-    if (!data || data.ok === false || !Array.isArray(data.items) || !data.items.length) return;
+    if (!data || data.ok === false || !data.updatedAt || !Array.isArray(data.items) || !data.items.length) return;
     newsState = {
       items: fillNews(data.items),
       live: true,
@@ -680,11 +690,7 @@ function renderTrendingMemes(items) {
       </article>`;
     })
     .join('');
-  const status = $('#meme-watch-status');
-  if (status) {
-    status.textContent = 'Solana のトレンドトークン・自動更新';
-    status.classList.add('is-live');
-  }
+  $('#meme-watch-status').textContent = 'Solana のトレンドトークン・自動取得';
   renderMemeTools();
 }
 
@@ -817,21 +823,36 @@ function renderLiveHackathons(items) {
 
 const UPDATES_REFRESH_MS = 5 * 60 * 1000;
 
+const LIVE_SECTIONS = [
+  ['products', renderLiveProducts, 'product-live-status'],
+  ['skills', renderLiveSkills, 'skill-live-status'],
+  ['hackathons', renderLiveHackathons, 'hackathon-live-status'],
+  ['trending', renderTrendingMemes, 'meme-watch-status'],
+];
+
+function paintSectionStatus(id, info) {
+  const status = document.getElementById(id);
+  if (!status || !status.textContent) return;
+  if (info.updatedAt) status.textContent += `・${updatedLabel(info.updatedAt, info.stale)}`;
+  else if (info.snapshotDate) status.textContent += `・予備の一覧（${fmtDate(info.snapshotDate)}時点）`;
+  status.classList.toggle('is-live', Boolean(info.updatedAt) && !info.stale);
+}
+
 async function loadUpdates() {
   try {
     const res = await fetch('/api/updates', { cache: 'no-store' });
     if (!res.ok) return;
     const data = await res.json();
     if (!data || data.ok === false) return;
-    renderLiveProducts(data.products);
-    renderLiveSkills(data.skills);
-    renderLiveHackathons(data.hackathons);
-    renderTrendingMemes(data.trending);
-    const at = data.updatedAt ? new Date(data.updatedAt) : new Date();
-    const label = `${at.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })} 更新`;
-    for (const id of ['product-live-status', 'skill-live-status', 'hackathon-live-status']) {
-      const el = document.getElementById(id);
-      if (el && el.textContent) el.textContent += `・${label}`;
+    for (const [key, render, statusId] of LIVE_SECTIONS) {
+      // 取得できなかった欄は、前に表示した内容と時刻をそのまま残す。
+      if (!Array.isArray(data[key]) || !data[key].length) continue;
+      try {
+        render(data[key]);
+        paintSectionStatus(statusId, (data.sections && data.sections[key]) || {});
+      } catch {
+        // 1つの欄の表示に失敗しても、ほかの欄は更新する
+      }
     }
   } catch {
     // 取得できないときは、前回表示した内容をそのまま残す
@@ -1031,6 +1052,7 @@ function init() {
 
   syncNewsFilters();
   renderNews();
+  paintNewsStatus();
 
   const onImageError = (event) => {
     const img = event.target;
