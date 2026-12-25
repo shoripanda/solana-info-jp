@@ -13,21 +13,49 @@ const TTL = {
   trending: 5 * 60 * 1000,
 };
 
+// 取得に失敗したあと、次に取りに行くまでの間隔。止まっている取得元を毎回待たないようにする。
+const RETRY_MS = 60 * 1000;
+// 1つの欄を待つ上限。遅い取得元があっても、ほかの欄の表示を止めない。
+const SECTION_TIMEOUT_MS = 12 * 1000;
+
 const cache = {};
+const failedAt = {};
+
+// 欄ごとの結果。updatedAt は、その内容を実際に取得できた時刻（予備のデータや空のときは null）。
+function section(items, { at = 0, stale = false, snapshotDate = '' } = {}) {
+  const info = { updatedAt: at ? new Date(at).toISOString() : null, stale };
+  if (snapshotDate) info.snapshotDate = snapshotDate;
+  return { items, info };
+}
 
 async function cached(key, loader, fallback = null) {
   const hit = cache[key];
-  if (hit && Date.now() - hit.at < TTL[key]) return hit.data;
-  try {
-    const data = await loader();
-    cache[key] = { at: Date.now(), data };
-    return data;
-  } catch {
-    // 取得に失敗したときは、前回の結果を使う。無ければ予備のデータを使う。
-    if (hit) return hit.data;
-    if (fallback) return fallback;
-    return [];
+  if (hit && Date.now() - hit.at < TTL[key]) return section(hit.data, { at: hit.at });
+
+  if (!failedAt[key] || Date.now() - failedAt[key] >= RETRY_MS) {
+    let timer = null;
+    try {
+      const load = loader().then((data) => {
+        // 上限を過ぎてから届いた結果も、次の表示で使えるように残す。
+        cache[key] = { at: Date.now(), data };
+        delete failedAt[key];
+      });
+      const limit = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('section timeout')), SECTION_TIMEOUT_MS);
+      });
+      await Promise.race([load, limit]);
+      return section(cache[key].data, { at: cache[key].at });
+    } catch {
+      failedAt[key] = Date.now();
+    } finally {
+      clearTimeout(timer);
+    }
   }
+
+  // 取得に失敗したときは、前回の結果を使う。無ければ予備のデータを使う。
+  if (hit) return section(hit.data, { at: hit.at, stale: true });
+  if (fallback) return section(fallback.items, { stale: true, snapshotDate: fallback.date });
+  return section([], { stale: true });
 }
 
 async function fetchText(url, headers = {}) {
@@ -146,7 +174,8 @@ async function searchGithub(query, type, { minStars = 20, sort = 'stars', perPag
 }
 
 // GitHub が一時的に使えないとき（キャッシュも無いとき）に出す予備の一覧。
-// 2026年12月24日に GitHub の検索結果から作ったもの。
+// 下の日付に GitHub の検索結果から作ったもの。画面にも予備の一覧と日付を出す。
+const SKILLS_SNAPSHOT_DATE = '2026-12-24';
 const SKILLS_SNAPSHOT = [
   { name: 'solanabr/auditor-skill', url: 'https://github.com/solanabr/auditor-skill', description: 'Claude Code / agentic security skill for Solana programs and software. Full audit-firm lifecycle,…', stars: 70, language: 'Shell', topics: ['anchor-lang', 'audit-skill', 'claude-skills', 'defi-security'], updatedAt: '2026-12-24', type: 'スキル' },
   { name: 'chainstacklabs/pumpclaw', url: 'https://github.com/chainstacklabs/pumpclaw', description: 'Agent skill for trading on pump.fun and Raydium LaunchLab launchpads (letsbonk.fun, StonkFun)…', stars: 17, language: 'Shell', topics: ['agent-skills', 'ai-agents', 'bonkfun', 'claude-code'], updatedAt: '2026-12-24', type: 'スキル' },
@@ -210,7 +239,7 @@ function getSkills() {
       if (!items.length) throw new Error('no skills available');
       return items;
     },
-    SKILLS_SNAPSHOT,
+    { items: SKILLS_SNAPSHOT, date: SKILLS_SNAPSHOT_DATE },
   );
 }
 
@@ -495,12 +524,23 @@ export async function getUpdates() {
     getProducts(),
     getTrending(),
   ]);
-  return {
-    ok: true,
-    updatedAt: new Date().toISOString(),
-    skills,
-    hackathons,
-    products,
-    trending,
+  const sections = {
+    skills: skills.info,
+    hackathons: hackathons.info,
+    products: products.info,
+    trending: trending.info,
   };
+  const infos = Object.values(sections);
+  const times = infos.map((s) => s.updatedAt).filter(Boolean).sort();
+  const payload = {
+    ok: true,
+    // 欄ごとに時刻が違うので、いちばん古い取得時刻を全体の時刻にする。
+    updatedAt: times[0] || null,
+    sections,
+    skills: skills.items,
+    hackathons: hackathons.items,
+    products: products.items,
+    trending: trending.items,
+  };
+  return infos.some((s) => s.stale) ? { ...payload, stale: true } : payload;
 }

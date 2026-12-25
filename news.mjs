@@ -2,6 +2,8 @@
 /* ローカルの server.mjs と公開用の sites/worker.mjs から使う。 */
 
 export const NEWS_TTL_MS = 5 * 60 * 1000;
+// 取得に失敗したあと、次に取りに行くまでの間隔。止まっている取得元を毎回待たないようにする。
+const RETRY_MS = 60 * 1000;
 // 注目の1本と、横5列の一覧3段（15本）で16本。一覧を空きなく埋める。
 const NEWS_LIMIT = 16;
 
@@ -203,6 +205,7 @@ async function fetchNews() {
 }
 
 let newsCache = { at: 0, items: [] };
+let newsFailedAt = 0;
 let newsPending = null;
 
 function newsPayload(stale) {
@@ -210,14 +213,25 @@ function newsPayload(stale) {
   return stale ? { ...payload, stale: true } : payload;
 }
 
+// 取得できないときは、前回の結果があればそれを返す
+function lastNews() {
+  return newsCache.at ? newsPayload(true) : { ok: false, updatedAt: null, items: [] };
+}
+
 export async function getNews() {
   if (newsCache.at && Date.now() - newsCache.at < NEWS_TTL_MS) return newsPayload();
+  if (newsFailedAt && Date.now() - newsFailedAt < RETRY_MS) return lastNews();
 
   if (!newsPending) {
     newsPending = fetchNews()
       .then((items) => {
         newsCache = { at: Date.now(), items };
+        newsFailedAt = 0;
         return items;
+      })
+      .catch((error) => {
+        newsFailedAt = Date.now();
+        throw error;
       })
       .finally(() => {
         newsPending = null;
@@ -228,7 +242,6 @@ export async function getNews() {
     await newsPending;
     return newsPayload();
   } catch {
-    // 取得できないときは、前回の結果があればそれを返す
-    return newsCache.at ? newsPayload(true) : { ok: false, updatedAt: null, items: [] };
+    return lastNews();
   }
 }
