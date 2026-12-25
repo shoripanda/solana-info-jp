@@ -136,7 +136,7 @@ function symbolArt(item, theme, p, seed) {
   const shade = `<rect width="1200" height="675" fill="url(#side)"/>`;
   return name
     ? `${art}${shade}${title(name, { max: 600, size: 88 })}${small(label, 64, 195, p.hi)}`
-    : `${art}${shade}${title(label, { max: 600, size: 88 })}`;
+    : `${art}${shade}${title(label, { max: 540, size: 88 })}`;
 }
 
 /* ---------- 2) 国 ---------- */
@@ -163,7 +163,7 @@ function figureArt(f, p) {
     const bar = (v, y, color) => `<rect x="64" y="${y}" width="${Math.max(24, Math.round((v / top) * 760))}" height="92" rx="14" fill="${color}"/>${`<text x="${64 + Math.max(24, Math.round((v / top) * 760)) + 28}" y="${y + 72}" font-size="78" font-weight="800" fill="#fff">${xml(v.toLocaleString('en-US'))}</text>`}`;
     return `${small(f.label, 64, 200, '#fff', 46)}${bar(f.from, 250, p.fg)}${bar(f.to, 380, p.hi)}`;
   }
-  return `<circle cx="1010" cy="200" r="330" fill="${p.fg}" opacity=".13"/><circle cx="1010" cy="200" r="210" fill="${p.fg}" opacity=".16"/>${title(f.value, { bottom: 390, size: 240, fill: p.hi })}${title(f.label, { bottom: 490, size: 50 })}`;
+  return `<circle cx="1010" cy="200" r="330" fill="${p.fg}" opacity=".13"/><circle cx="1010" cy="200" r="210" fill="${p.fg}" opacity=".16"/>${title(f.value, { bottom: lines(f.label, 1070 / 50).length > 1 ? 365 : 390, size: 240, fill: p.hi })}${title(f.label, { bottom: lines(f.label, 1070 / 50).length > 1 ? 515 : 490, size: 50 })}`;
 }
 
 /* ---------- 選んで組み立てる ---------- */
