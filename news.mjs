@@ -68,6 +68,8 @@ function xmlTag(block, name) {
 function plainText(html) {
   return decodeXml(
     html
+      // 先に CDATA の囲みを外す。タグと一緒に消すと、末尾の ]]> が要約に残る。
+      .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
       .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
       .replace(/<[^>]+>/g, ' '),
   )
