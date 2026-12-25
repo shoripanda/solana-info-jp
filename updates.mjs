@@ -320,11 +320,6 @@ function getHackathons() {
         description: clip(plainText(h.description || ''), 120),
         start: isoDate(h.launch_date),
         deadline: isoDate(h.submission_deadline),
-        image: h.banner_image_url
-          ? h.banner_image_url.startsWith('http')
-            ? h.banner_image_url
-            : `https://hackathons.solana.com${h.banner_image_url}`
-          : '',
         prizeUsd: prizeUsd > 0 ? prizeUsd : 0,
         goalUsd: prizeUsd > 0 ? 0 : goalUsd,
       };
@@ -353,11 +348,6 @@ const PRODUCT_EXCLUDE =
   /hackathon|accelerator|winners|report|codex|roundup|newsletter|weekly|simd-|goes live|epoch|\bfees?\b|upgrade|validator|governance|exploit|lawsuit|price prediction|analysis|opinion|podcast|interview|recap/i;
 const PRODUCT_MAX_AGE = 45 * 24 * 60 * 60 * 1000;
 
-function firstImage(html) {
-  const m = String(html).match(/<img[^>]+src=["']([^"']+)["']/i);
-  return m ? decodeXml(m[1]) : '';
-}
-
 function parseFeedProducts(xml, source) {
   const blocks = xml.match(/<item>[\s\S]*?<\/item>|<entry>[\s\S]*?<\/entry>/g) || [];
   return blocks.map((b) => {
@@ -370,15 +360,12 @@ function parseFeedProducts(xml, source) {
       (b.match(/<description>([\s\S]*?)<\/description>/) || [])[1] ||
       (b.match(/<summary[^>]*>([\s\S]*?)<\/summary>/) || [])[1] ||
       '';
-    const mediaUrl = (b.match(/<media:content[^>]*url=["']([^"']+)["']/i) || [])[1] || '';
-    const enclosure = (b.match(/<enclosure[^>]*url=["']([^"']+)["']/i) || [])[1] || '';
     const time = new Date(pub).getTime();
     return {
       title,
       url: link.trim(),
       source,
       summary: clip(plainText(description), 110),
-      image: mediaUrl || enclosure || firstImage(description),
       publishedAt: Number.isNaN(time) ? '' : new Date(time).toISOString(),
     };
   });
@@ -408,7 +395,6 @@ function getProducts() {
           url: item.url,
           source: item.source,
           summary: item.summary,
-          image: /^https?:\/\//.test(item.image) ? item.image.replace(/^http:/, 'https:') : '',
           date: jstDate(item.publishedAt),
           publishedAt: item.publishedAt,
         });
@@ -439,7 +425,6 @@ async function geckoTerminalTrending() {
       pair: a.name || symbol,
       mint: String(base).startsWith('solana_') ? base.slice(7) : '',
       pool: a.address || '',
-      image: '',
       priceUsd: Number(a.base_token_price_usd),
       change24: Number(a.price_change_percentage && a.price_change_percentage.h24),
       marketCapUsd: Number(a.fdv_usd) || Number(a.market_cap_usd) || 0,
@@ -481,7 +466,6 @@ async function dexScreenerTrending() {
       pair: `${base.symbol || ''} / ${(pair.quoteToken && pair.quoteToken.symbol) || ''}`,
       mint: base.address || profile.tokenAddress,
       pool: pair.pairAddress || '',
-      image: (pair.info && pair.info.imageUrl) || profile.icon || '',
       priceUsd: Number(pair.priceUsd),
       change24: Number(pair.priceChange && pair.priceChange.h24),
       marketCapUsd: Number(pair.marketCap) || Number(pair.fdv) || 0,
