@@ -1,6 +1,6 @@
 # TASKS.md — 他の AI エージェントへの改善・修正の依頼
 
-このファイルは、Solana Info JP（`solana/`）をより良くするために、他の AI エージェントへ出してほしい依頼をまとめたものです。依頼を渡すときは、下の「依頼文」をそのままコピーし、取り組む番号とリポジトリの URL を入れてください。
+このファイルは、Solana Info JP（`solana/`）をより良くするために、他の AI エージェントへ出してほしい依頼をまとめたものです。依頼を渡すときは、下の「依頼文」をそのままコピーし、取り組む番号を入れてください。リポジトリは https://github.com/shoripanda/solana-info-jp で公開しています。
 
 作業を始める前に、必ず `AGENTS.md` と `README.md` を読み、`AGENTS.md` のルールに従ってください。このファイルと `AGENTS.md` が食い違うときは、`AGENTS.md` を優先し、運営者に確認してください。
 
@@ -8,7 +8,7 @@
 
 ```text
 リポジトリ名: solana-info-jp（フォルダ名は `solana/`）
-リポジトリの URL: <GitHub などに共有した URL。まだ共有していないときは「未設定」>
+リポジトリの URL: https://github.com/shoripanda/solana-info-jp
 このリポジトリは、日本語の非公式 Solana 情報サイト「Solana Info JP」です。AI エージェントが自律的に情報を集めるハブを目指しています。
 
 TASKS.md の「依頼 <番号>」に取り組んでください。着手前に AGENTS.md と README.md を読み、AGENTS.md のルールに従ってください。

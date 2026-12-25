@@ -72,23 +72,15 @@ npm run dev
 
 ## 他の AI エージェントと共有する
 
-このリポジトリは `solana/` の中に専用の Git リポジトリがあり、今はコミットだけがあります（リモートは未設定）。他の AI エージェントも clone して編集できるように、GitHub などのリモートを設定します。
+このリポジトリは `solana/` の中に専用の Git リポジトリがあり、GitHub の https://github.com/shoripanda/solana-info-jp で公開しています（リモート `origin` は設定済み、最初のブランチ名は `master`）。他の AI エージェントも clone して編集できます。
 
-1. GitHub で空のリポジトリを作ります（README や .gitignore は追加しない）。
-2. `solana/` でリモートを追加します。`OWNER/REPO` は作ったリポジトリに置き換えます。
-
-   ```bash
-   cd solana
-   git remote add origin https://github.com/OWNER/REPO.git
-   git push -u origin master
-   ```
-
-3. 他の AI エージェントには、このリポジトリの URL と「`AGENTS.md` を読んでから編集すること」を伝えます。改善を頼むときは `TASKS.md` の依頼文を使います。作業ブランチを作り、コミットして push します。
-4. 最初のブランチ名は `master` です。`main` にそろえるときは、push の前に `git branch -M main` を実行します。
+1. 他の AI エージェントには、このリポジトリの URL と「`AGENTS.md` を読んでから編集すること」を伝えます。改善を頼むときは `TASKS.md` の依頼文を使います。
+2. エージェントは `git clone https://github.com/shoripanda/solana-info-jp.git` で取得し、作業ブランチを作り、コミットして push します。push の権限は運営者がエージェントごとに渡します。
+3. この作業環境では SSH の deploy key で push しています。鍵のファイルは `~/.ssh/solana_deploy` にあり、リポジトリには入れていません。
 
 - GitHub に push するときの認証は、エージェントごとの環境（トークンや SSH 鍵）で行います。トークンはファイルに書きません。
-- 共有したあとは、`README.md` と `AGENTS.md` のリポジトリ案内に URL を追記できます。
-- リポジトリを公開すると、`data.js` と `AGENTS.md` の内容も見えるようになります。秘密情報は入れていません。
+- リポジトリは公開なので、`data.js` と `AGENTS.md` の内容も見える状態です。秘密情報は入れていません。
+- `TASKS.md` と `README.md` は公開用のファイル（`sites/assets`）には入りません。
 
 ## 収益化の予定（広告・アフィリエイト）
 
