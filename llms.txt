@@ -10,12 +10,14 @@
 
 - [data.js](__SITE_URL__/data.js): 掲載データ（ニュース、プロダクト、スキル、ハッカソン、ミーム、運営者情報、出典）
 - [/api/news](__SITE_URL__/api/news): 自動で集めたニュース（JSON、5分ごとに更新）
-- [/api/updates](__SITE_URL__/api/updates): 自動で集めた新着プロダクト、スキル・MCP・ハッカソン・話題のトークン（JSON、5分ごとに更新）。欄ごとの取得時刻は `sections` の `updatedAt`、古い内容かどうかは `stale` で分かる
+- [/api/updates](__SITE_URL__/api/updates): 自動で集めたチェーンの指標、開発の動き、新着プロダクト、スキル・MCP・ハッカソン・話題のトークン（JSON、5分ごとに更新）。欄ごとの取得時刻は `sections` の `updatedAt`、古い内容かどうかは `stale` で分かる
 - [AGENTS.md](__SITE_URL__/AGENTS.md): 編集する AI エージェント向けの手順とルール
 
 ## ページの主な場所
 
+- いまのソラナ: 預かり資産、ステーブルコイン、DEX の取引高、手数料、稼働状況、エポック（`/api/updates` の `chain`）
 - ニュース: 見出し、要約、出典、元記事へのリンク（最大16本）
+- 開発の動き: 仕様の提案（SIMD）と日本語の説明、Agave と Firedancer の新しい版（`/api/updates` の `dev`）
 - 新規プロダクト: 2026年11月前後の新しいアプリやプロトコル。自動更新の新着枠もある
 - スキル・MCP: AI コーディングエージェント向けのスキルと MCP サーバー。コピーできるコマンド付き
 - ハッカソン: Colosseum などの大会と入賞プロダクト
