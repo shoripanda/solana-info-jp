@@ -2727,3 +2727,31 @@ button {
     font-size: 17.5px;
   }
 }
+
+/* 何社が報じたか */
+.coverage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+}
+
+.coverage strong {
+  color: var(--green);
+}
+
+.coverage a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+}
+
+.coverage a:hover {
+  color: var(--text);
+}
+
+.tag-foreign {
+  border: 1px solid var(--line-2);
+  color: var(--muted);
+}

@@ -213,13 +213,27 @@ function fmtUsd(v) {
   return `$${n.toLocaleString('en-US', { maximumSignificantDigits: 3 })}`;
 }
 
+// 何社が報じたか。2社以上のときに、ほかの媒体の記事へのリンクと一緒に出す。
+function coverageHtml(n) {
+  const others = (n.coverage || []).filter((c) => c.url !== n.url);
+  if (!others.length) return '';
+  const links = others
+    .slice(0, 4)
+    .map((c) => `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.source)} ${extIcon}</a>`)
+    .join(' ');
+  return `<p class="coverage"><strong>${t('{n}社が報道', { n: others.length + 1 })}</strong> ${links}</p>`;
+}
+
+const foreignTag = (n) => (n.foreign ? `<span class="tag tag-foreign">${t('英語記事')}</span>` : '');
+
 function newsItemHtml(n) {
   return `
     <article class="news-item">
       ${thumbHtml(n, CATEGORY_ART[n.category])}
-      ${metaHtml(n)}
+      ${metaHtml(n, foreignTag(n))}
       <h3><a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">${esc(n.title)} ${extIcon}</a></h3>
       ${n.summary ? `<p>${esc(n.summary)}</p>` : ''}
+      ${coverageHtml(n)}
     </article>`;
 }
 
@@ -229,7 +243,6 @@ let newsFilter = ALL;
 function renderNews() {
   const all = newsFilter === ALL;
   const items = [...newsState.items]
-    .sort((a, b) => ((a.publishedAt || a.date) < (b.publishedAt || b.date) ? 1 : -1))
     .filter((n) => all || n.category === newsFilter);
   const lead = all ? items[0] : null;
   const rest = lead ? items.slice(1) : items;
@@ -238,9 +251,10 @@ function renderNews() {
     ? `
     <article class="lead">
       ${thumbHtml(lead, CATEGORY_ART[lead.category], 'thumb lead-thumb')}
-      ${metaHtml(lead, `<span class="tag tag-lead">${t('注目')}</span>`)}
+      ${metaHtml(lead, `<span class="tag tag-lead">${t('注目')}</span>${foreignTag(lead)}`)}
       <h3 class="lead-title"><a href="${esc(lead.url)}" target="_blank" rel="noopener noreferrer">${esc(lead.title)} ${extIcon}</a></h3>
       ${lead.summary ? `<p>${esc(lead.summary)}</p>` : ''}
+      ${coverageHtml(lead)}
       <a class="entry-link" href="${esc(lead.url)}" target="_blank" rel="noopener noreferrer">${t('元記事を読む')} ${extIcon}</a>
     </article>`
     : '';
@@ -289,7 +303,7 @@ function paintNewsStatus() {
   status.classList.toggle('is-live', newsState.live && !newsState.stale);
 }
 
-/* ---------- 新着ニュースの取得（5分ごと） ---------- */
+/* ---------- ニュースの取得（5分ごと） ---------- */
 
 const NEWS_REFRESH_MS = 5 * 60 * 1000;
 // 注目の1本と、横5列の一覧3段（15本）で16本。一覧を空きなく埋める。

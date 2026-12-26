@@ -47,8 +47,6 @@ export default {
   "金額は <a href=\"https://defillama.com/chain/solana\" target=\"_blank\" rel=\"noopener noreferrer\">DefiLlama<span class=\"ext\" aria-hidden=\"true\">↗</span><span class=\"sr-only\">（新しいタブで開く）</span></a>、稼働状況は <a href=\"https://status.solana.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Solana Status<span class=\"ext\" aria-hidden=\"true\">↗</span><span class=\"sr-only\">（新しいタブで開く）</span></a>、エポックと取引の速さは公開 RPC から取得しています。集計のしかたで、ほかのサイトと数字が違うことがあります。":
     "Financial data comes from <a href=\"https://defillama.com/chain/solana\" target=\"_blank\" rel=\"noopener noreferrer\">DefiLlama<span class=\"ext\" aria-hidden=\"true\">↗</span><span class=\"sr-only\"> (opens in a new tab)</span></a>, network status from <a href=\"https://status.solana.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Solana Status<span class=\"ext\" aria-hidden=\"true\">↗</span><span class=\"sr-only\"> (opens in a new tab)</span></a>, and epoch and transaction speed data from public RPC endpoints. Figures may differ from other sites because of how data is aggregated.",
   "ニュース": "News",
-  "Solana の最新ニュースを自動で集めています。見出しを押すと元記事が開きます。 <span class=\"live-note\" id=\"news-status\" role=\"status\">自動で更新中</span>":
-    "We automatically collect the latest Solana news. Select a headline to open the original article. <span class=\"live-note\" id=\"news-status\" role=\"status\">Updating automatically</span>",
   "詳しくは元記事で確認してください。": "Read the original article for details.",
   "開発の動き": "Protocol changes",
   "Solana の仕様は、SIMD という提案書を GitHub で話し合って決めます。最近動きのあった提案と、バリデーター用ソフトの新しい版を並べました。":
@@ -100,8 +98,6 @@ export default {
   "出典・参考リンク": "Sources and references",
   "このサイトは公開情報をまとめた非公式の情報サイトです。Solana Foundation や各プロジェクトとは関係ありません。":
     "This unofficial information site brings together publicly available information. It is not affiliated with Solana Foundation or any of the projects.",
-  "<strong>更新について</strong> ニュースは Bing ニュース・CoinPost・あたらしい経済、新着プロダクトは SolanaFloor・Helius、スキルと MCP は GitHub、ハッカソンは hackathons.solana.com、話題のトークンは GeckoTerminal と DexScreener から自動で集め、5分ごとに更新します。手元の一覧は <time datetime=\"2026-12-20\">2026年12月20日</time> 時点のもので、 <code>data.js</code> を編集すると画面に反映されます。":
-    "<strong>Updates</strong> We automatically collect news from Bing News, new products from SolanaFloor and Helius, skills and MCP from GitHub, hackathons from hackathons.solana.com, and trending tokens from GeckoTerminal and DexScreener. Updates run every 5 minutes. The local list is current as of <time datetime=\"2026-12-20\">December 20, 2026</time>. Editing <code>data.js</code> updates what appears on the site.",
   "<strong>画像について</strong> カードの絵は、記事の数字・国・話題をもとにこのサイトで作っています。記号の図形は Tabler Icons（MIT License）、国の形は Natural Earth（パブリックドメイン）を使っています。":
     "<strong>About the images</strong> We create card illustrations based on each article's figures, countries and topics. Symbols use Tabler Icons (MIT License), and country outlines use Natural Earth (public domain).",
   "<strong>価格について</strong> SOL と主要ミームコインの価格は CoinGecko、スロットとエポックは Solana の公開 RPC から取得しています。取得できないときは参考値を表示します。":
@@ -141,8 +137,6 @@ export default {
   "本サイトの利用で生じた損害について、運営者は責任を負いません。":
     "The operator is not liable for losses resulting from use of this site.",
   "出典を明記する": "Cite sources",
-  "ニュースは元記事、プロダクトは公式の発表、価格やネットワークの数値は取得元を、各カードとページ下部に書きます。見出しだけを切り取らず、元の文脈が分かる要約を添えます。":
-    "Each card and the bottom of the page list original articles for news, official announcements for products, and data sources for prices and network metrics. Summaries provide the original context beyond the headlines.",
   "自動で集め、人が確認する": "Collected automatically, reviewed by people",
   "ニュース・新着プロダクト・スキル・ハッカソンは公開情報から自動で集めます。要約は配信元の説明文をもとに作り、誤りや不適切な内容がないか確認します。":
     "News, new products, skills and hackathons are collected automatically from public sources. Summaries are based on publishers' descriptions and checked for errors and inappropriate content.",
@@ -583,4 +577,9 @@ export default {
   "約{n}分": "About {n} minutes",
   "{epoch}（{pct}% 経過・次まで{left}）": "{epoch} ({pct}% complete, {left} until next)",
   "1秒に約{n}件（投票を除く）": "About {n} per second, excluding votes",
+  "多くの媒体が報じている話題ほど上に並べています。見出しを押すと元記事が開きます。 <span class=\"live-note\" id=\"news-status\" role=\"status\">自動で更新中</span>": "Topics covered by more news outlets appear first. Select a headline to open the original article. <span class=\"live-note\" id=\"news-status\" role=\"status\">Updating automatically</span>",
+  "<strong>更新について</strong> ニュースは国内外の約20媒体の RSS（10分ごと）、新着プロダクトは SolanaFloor・Helius、スキルと MCP は GitHub、ハッカソンは hackathons.solana.com、話題のトークンは GeckoTerminal と DexScreener から自動で集めます。手元の一覧は <time datetime=\"2026-12-20\">2026年12月20日</time> 時点のもので、 <code>data.js</code> を編集すると画面に反映されます。": "<strong>About updates</strong> News is collected automatically from RSS feeds from about 20 Japanese and international outlets every 10 minutes. New products come from SolanaFloor and Helius, skills and MCP from GitHub, hackathons from hackathons.solana.com, and trending tokens from GeckoTerminal and DexScreener. The local list is current as of <time datetime=\"2026-12-20\">December 20, 2026</time>. Edit <code>data.js</code> to update what appears on the site.",
+  "ニュースは元記事、プロダクトは公式の発表、価格やネットワークの数値は取得元を、各カードとページ下部に書きます。自動で集めたニュースは、見出しと元記事へのリンク、報じた媒体の数だけを載せ、記事の文章は写しません。": "We list original articles for news, official announcements for products, and data sources for prices and network metrics on each card and at the bottom of the page. Automatically collected news includes only headlines, links to original articles, and the number of outlets covering each story. We do not copy article text.",
+  "{n}社が報道": "Covered by {n} outlets",
+  "英語記事": "English article",
 };

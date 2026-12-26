@@ -20,6 +20,8 @@
 | `app.js` | 描画と動き |
 | `art.js` | カードの絵（SVG）を、数字・国・話題から作る |
 | `shapes.js` | 絵に使う記号と国の形。出どころは `THIRD_PARTY.md` |
+| `trends.mjs` | 同じ話題の記事をまとめ、報じた媒体の数で並べる |
+| `news-ja.js` | 英語の記事の見出しの訳。`sites/translate-news.mjs` が作るので、直接編集しない |
 | `en.js` | 英語版の対訳表。左が日本語、右が英語 |
 | `i18n.js` | 表示中の言語に合わせて文を引く |
 | `en/index.html` | 英語版のページ。`npm run build:sites` が作るので、直接編集しない |

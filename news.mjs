@@ -1,40 +1,54 @@
-/* ---------- 新着ニュース（日本語と英語、それぞれの出典から見出しと要約を取得） ---------- */
+/* ---------- ニュース（各媒体の RSS から見出しを集め、注目度の順に並べる） ---------- */
 /* ローカルの server.mjs と公開用の sites/worker.mjs から使う。 */
 
-export const NEWS_TTL_MS = 5 * 60 * 1000;
+import { limitPerSource, rankStories } from './trends.mjs';
+import { NEWS_JA } from './news-ja.js';
+
+export const NEWS_TTL_MS = 10 * 60 * 1000;
 // 取得に失敗したあと、次に取りに行くまでの間隔。止まっている取得元を毎回待たないようにする。
 const RETRY_MS = 60 * 1000;
-// 注目の1本と、横5列の一覧3段（15本）で16本。一覧を空きなく埋める。
+// 注目の1本と、一覧の15本で16本。
 const NEWS_LIMIT = 16;
+const MAX_PER_SOURCE = 4;
 
-// 取得元。概要文が入っている Bing ニュースと日本語メディアのフィードを使う。
-// 英語版の見出しは訳したものではなく、英語の記事から別に集める。
-const bing = (locale) => (q) =>
-  `https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=RSS&${locale}`;
+// 取得元は、各媒体が自分で配っている RSS だけにする。
+// 検索サイトの RSS（Bing・Google）と、規約で商用利用や自動収集を禁じている媒体
+// （CoinDesk・Cointelegraph・CryptoSlate・BitTimes）は使わない。
 const FEEDS = {
-  ja: {
-    bing: ['Solana', 'ソラナ', 'Solana ソラナ'].map(bing('setlang=ja&cc=jp')),
-    extra: [
-      { url: 'https://coinpost.jp/?feed=rss2', source: 'CoinPost' },
-      { url: 'https://www.neweconomy.jp/feed', source: 'あたらしい経済' },
-    ],
-  },
-  en: {
-    bing: ['Solana', 'Solana Foundation', 'Solana network', 'Solana stablecoin', 'Solana developers'].map(
-      bing('setlang=en&cc=us'),
-    ),
-    extra: [],
-  },
+  ja: [
+    ['https://coinpost.jp/?feed=rss2', 'CoinPost'],
+    ['https://www.neweconomy.jp/feed', 'あたらしい経済'],
+    ['https://crypto-times.jp/feed/', 'CRYPTO TIMES'],
+    ['https://jinacoin.ne.jp/feed/', 'JinaCoin'],
+    ['https://jp.beincrypto.com/feed/', 'BeInCrypto Japan'],
+  ],
+  en: [
+    ['https://solanafloor.com/rss', 'SolanaFloor'],
+    ['https://www.helius.dev/blog/rss.xml', 'Helius'],
+    ['https://www.theblock.co/rss.xml', 'The Block'],
+    ['https://decrypt.co/feed', 'Decrypt'],
+    ['https://blockworks.co/feed', 'Blockworks'],
+    ['https://www.dlnews.com/arc/outboundfeeds/rss/', 'DL News'],
+    ['https://thedefiant.io/api/feed', 'The Defiant'],
+    ['https://crypto.news/tag/solana/feed/', 'crypto.news'],
+    ['https://cryptopotato.com/feed/', 'CryptoPotato'],
+    ['https://bitcoinist.com/tag/solana/feed/', 'Bitcoinist'],
+    ['https://ambcrypto.com/feed/', 'AMBCrypto'],
+    ['https://beincrypto.com/feed/', 'BeInCrypto'],
+    ['https://financefeeds.com/feed/', 'FinanceFeeds'],
+    ['https://u.today/rss', 'U.Today'],
+    ['https://cryptonews.com/news/feed/', 'Cryptonews'],
+    ['https://cryptoticker.io/en/feed/', 'CryptoTicker'],
+  ],
 };
 // 価格の見通しは載せない方針なので、英語の記事に多い予想・煽りの見出しは除く。
 const PRICE_TALK =
-  /price (?:prediction|forecast|analysis|target|outlook)|presale|\b(?:could|will|can|may|might)\b.{0,40}(?:\$\s?\d|\d+x\b|rally|surge|crash|soar)|\b(?:next|best) .{0,20}\b(?:crypto|coin|altcoin)s? to buy|\?\s*$/i;
+  /price (?:prediction|forecast|analysis|target|outlook)|presale|\b(?:could|will|can|may|might)\b.{0,40}(?:\$\s?\d|\d+x\b|rally|surge|crash|soar)|\b(?:next|best) .{0,20}\b(?:crypto|coin|altcoin)s? to buy|\?\s*$|\bpredicts?\b|^(?:top )?\d+ (?:top|best)\b|^top \d+\b|\bprice (?:climbs|slips|falls|drops|jumps|rises|holds|eyes|tests|breaks)/i;
 
 const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 // 日付が壊れた記事が先頭に居座らないように、1日より先の日付は載せない。
 const MAX_FUTURE_MS = 24 * 60 * 60 * 1000;
 const SOLANA_KEYWORD = /solana|ソラナ|\$SOL|\bSOL\b/i;
-const SUMMARY_LENGTH = 140;
 const REQUEST_HEADERS = { 'user-agent': 'Mozilla/5.0 (compatible; SolanaInfoJP/1.0)' };
 
 // 見出しの言葉から、ニュースの絞り込み用の分類を決める。
@@ -62,6 +76,11 @@ function categorize(title, lang) {
   return en ? 'Ecosystem' : 'エコシステム';
 }
 
+function categoryInJapanese(name) {
+  const i = NEWS_CATEGORY_RULES_EN.findIndex(([en]) => en === name);
+  return i < 0 ? 'エコシステム' : NEWS_CATEGORY_RULES[i][0];
+}
+
 // 範囲外の文字番号は例外になり、フィード全体が読めなくなるので、空にする。
 function codePoint(n) {
   return n <= 0x10ffff ? String.fromCodePoint(n) : '';
@@ -87,32 +106,7 @@ function xmlTag(block, name) {
   return m ? m[1] : '';
 }
 
-// HTML のタグを除いて、要約用のただの文章にする。
-function plainText(html) {
-  return decodeXml(
-    html
-      // 先に CDATA の囲みを外す。タグと一緒に消すと、末尾の ]]> が要約に残る。
-      .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-      .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
-      .replace(/<[^>]+>/g, ' '),
-  )
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function summarize(html) {
-  // 配信元の決まり文句は、記事の内容ではないので外す。
-  const text = plainText(html).replace(/^要約は\s*AI\s*生成[^。]*。\s*/, '');
-  if (text.length <= SUMMARY_LENGTH) return text;
-  const cut = text.slice(0, SUMMARY_LENGTH);
-  const end = Math.max(...['。', '．', '！', '？', '. ', '! ', '? '].map((mark) => cut.lastIndexOf(mark)));
-  if (end >= 60) return cut.slice(0, end + 1);
-  // 英語は単語の途中で切らない。
-  const space = cut.lastIndexOf(' ');
-  return `${space > SUMMARY_LENGTH - 20 ? cut.slice(0, space) : cut}…`;
-}
-
-function makeItem({ title, url, source, pub, summary }, lang) {
+function makeItem({ title, url, source, pub }, lang) {
   if (!title || !/^https?:\/\//i.test(url)) return null;
   if (/\p{Extended_Pictographic}/u.test(title)) return null;
   if (!SOLANA_KEYWORD.test(title)) return null;
@@ -126,69 +120,38 @@ function makeItem({ title, url, source, pub, summary }, lang) {
   if (time.getTime() - Date.now() > MAX_FUTURE_MS) return null;
 
   const jst = new Date(time.getTime() + 9 * 60 * 60 * 1000);
-  const cleanSummary = summarize(summary || '');
   return {
     title: title.replace(/\s+/g, ' ').trim(),
     url,
-    source: source || (lang === 'en' ? 'News' : 'ニュース'),
+    source,
     category: categorize(title, lang),
-    summary: cleanSummary,
     date: jst.toISOString().slice(0, 10),
     time: jst.toISOString().slice(11, 16),
     publishedAt: time.toISOString(),
   };
 }
 
-function parseFeed(xml, readFields, lang) {
-  const blocks = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
-  return blocks.map((block) => makeItem(readFields(block), lang)).filter(Boolean);
+// 配信元の説明文は写さない。見出し・リンク・媒体名・時刻だけを使う。
+function parseFeed(xml, source, lang) {
+  const blocks = xml.match(/<item(?:\s[^>]*)?>[\s\S]*?<\/item>/g) || [];
+  return blocks
+    .map((block) =>
+      makeItem(
+        {
+          title: decodeXml(decodeXml(xmlTag(block, 'title'))),
+          url: decodeXml(xmlTag(block, 'link')),
+          source,
+          pub: decodeXml(xmlTag(block, 'pubDate') || xmlTag(block, 'dc:date')),
+        },
+        lang,
+      ),
+    )
+    .filter(Boolean);
 }
 
-// Bing のリンクは転送用なので、元記事の URL を取り出す。
-function bingArticleUrl(link) {
-  const m = link.match(/[?&]url=([^&]+)/);
-  if (!m) return link;
-  try {
-    return decodeURIComponent(m[1]);
-  } catch {
-    return link;
-  }
-}
-
-function parseBingNews(xml, lang) {
-  return parseFeed(xml, (block) => ({
-    title: decodeXml(xmlTag(block, 'title')),
-    url: bingArticleUrl(decodeXml(xmlTag(block, 'link'))),
-    source: decodeXml(xmlTag(block, 'News:Source')),
-    pub: xmlTag(block, 'pubDate'),
-    summary: xmlTag(block, 'description'),
-  }), lang);
-}
-
-function parseSimpleFeed(xml, source, lang) {
-  return parseFeed(xml, (block) => {
-    return {
-      title: decodeXml(xmlTag(block, 'title')),
-      url: decodeXml(xmlTag(block, 'link')),
-      source,
-      pub: xmlTag(block, 'pubDate') || xmlTag(block, 'dc:date'),
-      summary: xmlTag(block, 'description'),
-    };
-  }, lang);
-}
-
-function newestFirst(lists) {
+function uniqueByUrl(items) {
   const seen = new Set();
-  return lists
-    .flat()
-    .sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1))
-    .filter((it) => {
-      const key = it.title.replace(/\s+/g, '').toLowerCase();
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    })
-    .slice(0, NEWS_LIMIT);
+  return items.filter((it) => !seen.has(it.url) && seen.add(it.url));
 }
 
 async function fetchText(url) {
@@ -203,16 +166,44 @@ async function fetchText(url) {
   }
 }
 
+// 英語の記事を日本語版に出すときの形。訳がまだない見出しは、英語のまま出す。
+function forJapanese(story) {
+  return {
+    ...story,
+    title: NEWS_JA[story.url] || story.title,
+    category: categoryInJapanese(story.category),
+    foreign: true,
+  };
+}
+
+// 媒体ごとの前回の結果。1つの取得元が一時的に落ちても、順位が大きく変わらないようにする。
+const lastFeed = new Map();
+
+async function readFeed(url, source, lang) {
+  try {
+    const xml = await fetchText(url);
+    if (!/<(?:rss|rdf:RDF|channel)\b/i.test(xml)) throw new Error('not a feed');
+    const items = parseFeed(xml, source, lang);
+    lastFeed.set(url, items);
+    return { items, failed: false };
+  } catch {
+    return { items: lastFeed.get(url) || [], failed: true };
+  }
+}
+
 async function fetchNews(lang) {
-  const feeds = [
-    ...FEEDS[lang].bing.map((url) => fetchText(url).then((xml) => parseBingNews(xml, lang))),
-    ...FEEDS[lang].extra.map((f) => fetchText(f.url).then((xml) => parseSimpleFeed(xml, f.source, lang))),
-  ];
-  const settled = await Promise.allSettled(feeds);
-  const lists = settled.filter((r) => r.status === 'fulfilled').map((r) => r.value);
-  const items = newestFirst(lists);
-  if (!items.length) throw new Error('no news available');
-  return items;
+  const lists = await Promise.all(FEEDS[lang].map(([url, source]) => readFeed(url, source, lang)));
+  if (lists.every((list) => list.failed)) throw new Error('no feed available');
+  const items = uniqueByUrl(lists.flatMap((list) => list.items));
+  let stories = rankStories(items);
+  if (lang === 'ja') {
+    // 日本語の記事だけでは少ないので、世界の記事と合わせて並べる。
+    const world = await getNews('en');
+    stories = [...stories, ...world.items.map(forJapanese)].sort((a, b) => b.score - a.score);
+  }
+  const top = limitPerSource(stories, NEWS_LIMIT, MAX_PER_SOURCE);
+  if (!top.length) throw new Error('no news available');
+  return top;
 }
 
 // 言語ごとに、前回の結果と失敗した時刻を持つ。

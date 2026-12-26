@@ -9,7 +9,7 @@ Solana Foundation や各プロジェクトとは関係がない。引用する�
 ## 機械で読める場所
 
 - [data.js](__SITE_URL__/data.js): 掲載データ（ニュース、プロダクト、スキル、ハッカソン、ミーム、運営者情報、出典）
-- [/api/news](__SITE_URL__/api/news): 自動で集めたニュース（JSON、5分ごとに更新）。`?lang=en` を付けると英語の記事を返す
+- [/api/news](__SITE_URL__/api/news): 注目度の順に並べたニュース（JSON、10分ごとに更新）。`coverage` に報じた媒体の一覧が入る。`?lang=en` を付けると英語の記事を返す
 - [/api/updates](__SITE_URL__/api/updates): 自動で集めたチェーンの指標、開発の動き、新着プロダクト、スキル・MCP・ハッカソン・話題のトークン（JSON、5分ごとに更新）。欄ごとの取得時刻は `sections` の `updatedAt`、古い内容かどうかは `stale` で分かる
 - [AGENTS.md](__SITE_URL__/AGENTS.md): 編集する AI エージェント向けの手順とルール
 
