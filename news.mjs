@@ -16,7 +16,6 @@ const MAX_PER_SOURCE = 4;
 // （CoinDesk・Cointelegraph・CryptoSlate・BitTimes）は使わない。
 const FEEDS = {
   ja: [
-    ['https://coinpost.jp/?feed=rss2', 'CoinPost'],
     ['https://www.neweconomy.jp/feed', 'あたらしい経済'],
     ['https://crypto-times.jp/feed/', 'CRYPTO TIMES'],
     ['https://jinacoin.ne.jp/feed/', 'JinaCoin'],
@@ -25,25 +24,18 @@ const FEEDS = {
   en: [
     ['https://solanafloor.com/rss', 'SolanaFloor'],
     ['https://www.helius.dev/blog/rss.xml', 'Helius'],
-    ['https://www.theblock.co/rss.xml', 'The Block'],
-    ['https://decrypt.co/feed', 'Decrypt'],
     ['https://blockworks.co/feed', 'Blockworks'],
     ['https://www.dlnews.com/arc/outboundfeeds/rss/', 'DL News'],
-    ['https://thedefiant.io/api/feed', 'The Defiant'],
-    ['https://crypto.news/tag/solana/feed/', 'crypto.news'],
-    ['https://cryptopotato.com/feed/', 'CryptoPotato'],
     ['https://bitcoinist.com/tag/solana/feed/', 'Bitcoinist'],
     ['https://ambcrypto.com/feed/', 'AMBCrypto'],
     ['https://beincrypto.com/feed/', 'BeInCrypto'],
-    ['https://financefeeds.com/feed/', 'FinanceFeeds'],
     ['https://u.today/rss', 'U.Today'],
-    ['https://cryptonews.com/news/feed/', 'Cryptonews'],
     ['https://cryptoticker.io/en/feed/', 'CryptoTicker'],
   ],
 };
 // 価格の見通しは載せない方針なので、英語の記事に多い予想・煽りの見出しは除く。
 const PRICE_TALK =
-  /price (?:prediction|forecast|analysis|target|outlook)|presale|\b(?:could|will|can|may|might)\b.{0,40}(?:\$\s?\d|\d+x\b|rally|surge|crash|soar)|\b(?:next|best) .{0,20}\b(?:crypto|coin|altcoin)s? to buy|\?\s*$|\bpredicts?\b|^(?:top )?\d+ (?:top|best)\b|^top \d+\b|\bprice (?:climbs|slips|falls|drops|jumps|rises|holds|eyes|tests|breaks)/i;
+  /price (?:prediction|forecast|analysis|target|outlook)|presale|\b(?:could|will|can|may|might)\b.{0,40}(?:\$\s?\d|\d+x\b|rally|surge|crash|soar)|\b(?:next|best) .{0,20}\b(?:crypto|coin|altcoin)s? to buy|\?\s*$|\bpredicts?\b|^(?:top )?\d+ (?:top|best)\b|^top \d+\b|\b(?:good|smart) (?:investment|buy)\b|\bprice (?:climbs|slips|falls|drops|jumps|rises|holds|eyes|tests|breaks)/i;
 
 const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 // 日付が壊れた記事が先頭に居座らないように、1日より先の日付は載せない。
