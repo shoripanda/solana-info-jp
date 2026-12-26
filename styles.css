@@ -2755,3 +2755,15 @@ button {
   border: 1px solid var(--line-2);
   color: var(--muted);
 }
+
+/* 404 ページ */
+.not-found {
+  padding-block: 20vh;
+}
+
+.not-found a {
+  display: inline-block;
+  padding-block: 10px;
+  color: #14f195;
+  text-decoration: underline;
+}

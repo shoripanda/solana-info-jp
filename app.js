@@ -24,6 +24,7 @@ const {
   SKILLS,
   SOL_FALLBACK,
   SOURCES,
+  TERMS,
 } = localize({ ...DATA });
 
 const ALL = t('すべて');
@@ -1030,6 +1031,8 @@ function renderAbout() {
 
   const privacy = $('#privacy-list');
   if (privacy) privacy.innerHTML = PRIVACY.map((text) => `<li>${esc(text)}</li>`).join('');
+  const terms = $('#terms-list');
+  if (terms) terms.innerHTML = TERMS.map((text) => `<li>${esc(text)}</li>`).join('');
 
   const history = $('#history-list');
   if (history) {

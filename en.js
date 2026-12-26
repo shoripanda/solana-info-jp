@@ -88,8 +88,8 @@ export default {
   "このサイトについて": "About this site",
   "<span class=\"section-count\">運営者情報・編集方針</span>":
     "<span class=\"section-count\">About and editorial policy</span>",
-  "運営者、情報の集め方、編集の考え方、免責事項、プライバシーポリシーをまとめています。出典はページ下部に一覧にしています。":
-    "Learn about the operator, how we collect information, our editorial approach, disclaimers and privacy policy. Sources are listed at the bottom of the page.",
+  "運営者、情報の集め方、編集の考え方、免責事項、利用規約、プライバシーポリシーをまとめています。出典はページ下部に一覧にしています。":
+    "Learn about the operator, how we collect information, our editorial approach, disclaimers, terms of use and privacy policy. Sources are listed at the bottom of the page.",
   "運営者情報": "About",
   "編集方針": "Editorial policy",
   "免責事項": "Disclaimer",
@@ -100,21 +100,21 @@ export default {
     "This unofficial information site brings together publicly available information. It is not affiliated with Solana Foundation or any of the projects.",
   "<strong>画像について</strong> カードの絵は、記事の数字・国・話題をもとにこのサイトで作っています。記号の図形は Tabler Icons（MIT License）、国の形は Natural Earth（パブリックドメイン）を使っています。":
     "<strong>About the images</strong> We create card illustrations based on each article's figures, countries and topics. Symbols use Tabler Icons (MIT License), and country outlines use Natural Earth (public domain).",
-  "<strong>価格について</strong> SOL と主要ミームコインの価格は CoinGecko、スロットとエポックは Solana の公開 RPC から取得しています。取得できないときは参考値を表示します。":
-    "<strong>Prices</strong> SOL and major meme coin prices come from CoinGecko. Slot and epoch data come from Solana's public RPC. Reference values are shown when data is unavailable.",
+  "<strong>価格について</strong> SOL と主要ミームコインの価格は CoinGecko（<a href=\"https://www.coingecko.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Powered by CoinGecko<span class=\"sr-only\">（新しいタブで開く）</span></a>）、スロットとエポックは Solana の公開 RPC から取得しています。取得できないときは参考値を表示します。":
+    "<strong>Prices</strong> SOL and major meme coin prices come from CoinGecko (<a href=\"https://www.coingecko.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Powered by CoinGecko<span class=\"sr-only\"> (opens in a new tab)</span></a>). Slot and epoch data come from Solana's public RPC. Reference values are shown when data is unavailable.",
   "<strong>機械での利用について</strong> 掲載データは <code>data.js</code>、自動で集めたニュースと新着は <code>/api/news</code> と <code>/api/updates</code> から機械でも読めます。編集の手順はリポジトリの <code>AGENTS.md</code> にあります。転載するときは、出典と元記事を確認してください。":
     "<strong>Machine-readable access</strong> Published data is available in <code>data.js</code>, and automatically collected news and updates are available through <code>/api/news</code> and <code>/api/updates</code>. Editorial procedures are in the repository’s <code>AGENTS.md</code>. Check the sources and original articles before republishing.",
   "<strong>引用について</strong> 当サイトの文章を引用するときは、サイト名（Solana Info JP）と該当ページの URL を明記してください。記事・画像の無断転載はお断りします。":
     "<strong>Quoting our content</strong> When quoting text from this site, include the site name (Solana Info JP) and the URL of the relevant page. Articles and images may not be reproduced without permission.",
   "<strong>注意</strong> 本サイトの内容は投資助言ではありません。暗号資産の価格は大きく変動します。ミームコイン、特に出来たばかりのトークンは数時間で取引が止まることがあります。必ず自分で調べ（DYOR）、失っても困らない資金だけを使ってください。":
     "<strong>Caution</strong> This site does not provide investment advice. Crypto asset prices can fluctuate sharply. Trading in meme coins, especially newly created tokens, can stop within hours. Always do your own research (DYOR) and use only money you can afford to lose.",
-  "<a href=\"#operator\">運営者情報</a> <a href=\"#policy\">編集方針</a> <a href=\"#disclaimer\">免責事項</a> <a href=\"#privacy\">プライバシーポリシー</a> <a href=\"#history\">更新履歴</a> <a href=\"#sources\">出典</a>":
-    "<a href=\"#operator\">About</a> <a href=\"#policy\">Editorial policy</a> <a href=\"#disclaimer\">Disclaimer</a> <a href=\"#privacy\">Privacy policy</a> <a href=\"#history\">Update history</a> <a href=\"#sources\">Sources</a>",
+  "<a href=\"#operator\">運営者情報</a> <a href=\"#policy\">編集方針</a> <a href=\"#disclaimer\">免責事項</a> <a href=\"#terms\">利用規約</a> <a href=\"#privacy\">プライバシーポリシー</a> <a href=\"#history\">更新履歴</a> <a href=\"#sources\">出典</a>":
+    "<a href=\"#operator\">About</a> <a href=\"#policy\">Editorial policy</a> <a href=\"#disclaimer\">Disclaimer</a> <a href=\"#terms\">Terms of use</a> <a href=\"#privacy\">Privacy policy</a> <a href=\"#history\">Update history</a> <a href=\"#sources\">Sources</a>",
   "© 2026 Solana Info JP ・ 非公式ファンサイト": "© 2026 Solana Info JP · Unofficial fan site",
   "<a class=\"to-top\" href=\"#top\">ページの先頭へ戻る ↑</a>":
     "<a class=\"to-top\" href=\"#top\">Back to top ↑</a>",
   "Solana のニュース、新しく出たプロダクト、AI エージェント向けのスキルと MCP、ミームコインの動きを日本語でまとめる非公式の情報サイト。":
-    "An unofficial information site covering Solana news, new products, skills and MCP for AI agents, and meme coin activity in Japanese.",
+    "An unofficial information site covering Solana news, new products, skills and MCP for AI agents, and meme coin activity.",
   "Solana Info JP の先頭へ": "Back to Solana Info JP home",
   "ページ内メニュー": "On this page",
   "表示する言語": "Display language",
@@ -137,9 +137,6 @@ export default {
   "本サイトの利用で生じた損害について、運営者は責任を負いません。":
     "The operator is not liable for losses resulting from use of this site.",
   "出典を明記する": "Cite sources",
-  "自動で集め、人が確認する": "Collected automatically, reviewed by people",
-  "ニュース・新着プロダクト・スキル・ハッカソンは公開情報から自動で集めます。要約は配信元の説明文をもとに作り、誤りや不適切な内容がないか確認します。":
-    "News, new products, skills and hackathons are collected automatically from public sources. Summaries are based on publishers' descriptions and checked for errors and inappropriate content.",
   "事実と意見を分ける": "Separate facts from opinions",
   "書くのは確認できた事実と数字です。投資判断や価格の見通しは書きません。掲載は紹介であり、購入や投資のすすめではありません。":
     "We publish verified facts and figures. We do not provide investment advice or price forecasts. Listings are for information only and are not recommendations to buy or invest.",
@@ -385,15 +382,6 @@ export default {
   "変更はリポジトリの履歴で確認できます": "View changes in the repository history",
   "掲載データは data.js、自動で集めた情報は /api/news と /api/updates から機械でも読めます。記事の誤りや掲載の取り下げのご依頼は、お問い合わせの窓口で受け付けます。窓口は準備ができ次第ここに記載します。":
     "Published data is available in machine-readable form in data.js, and automatically collected information is available through /api/news and /api/updates. Requests for article corrections or removal can be sent through our contact channel. We will list it here when it is ready.",
-  "アクセス解析ツール・広告配信・ログイン機能はありません。Cookie も使いません。選んだ表示言語だけを、お使いのブラウザに保存します。":
-    "This site has no analytics tools, advertising or login features, and uses no cookies. Only your selected display language is saved in your browser.",
-  "ブラウザから外部サービス（CoinGecko、Solana の公開 RPC、Google Fonts、GitHub、GeckoTerminal など）に直接アクセスします。そのとき IP アドレスやブラウザ情報が各サービスに送られます。各社のプライバシーポリシーが適用されます。":
-    "Your browser connects directly to external services, including CoinGecko, Solana’s public RPC, Google Fonts, GitHub and GeckoTerminal. Your IP address and browser information are sent to those services. Their respective privacy policies apply.",
-  "お問い合わせで受け取った連絡先や内容は、回答と必要なお知らせにだけ使い、目的外には使いません。":
-    "We use contact details and messages received through inquiries only to respond and provide necessary notices.",
-  "法令にもとづく開示の要請がある場合を除き、第三者に提供しません。":
-    "We do not share this information with third parties unless disclosure is required by law.",
-  "この方針を変えるときは、このページに書きます。": "Changes to this policy will be posted on this page.",
   "Meteora がダイナミック・リクイディティ・エクスチェンジ（DLX）を発表し、同日から利用可能に。DLMM Pro もメインネットでベータ公開されました。":
     "Meteora announced its Dynamic Liquidity Exchange (DLX), available the same day. DLMM Pro also launched in beta on mainnet.",
   "Kamino 新アプリ / ONE / Omni": "New Kamino app / ONE / Omni",
@@ -578,8 +566,26 @@ export default {
   "{epoch}（{pct}% 経過・次まで{left}）": "{epoch} ({pct}% complete, {left} until next)",
   "1秒に約{n}件（投票を除く）": "About {n} per second, excluding votes",
   "多くの媒体が報じている話題ほど上に並べています。見出しを押すと元記事が開きます。 <span class=\"live-note\" id=\"news-status\" role=\"status\">自動で更新中</span>": "Topics covered by more news outlets appear first. Select a headline to open the original article. <span class=\"live-note\" id=\"news-status\" role=\"status\">Updating automatically</span>",
-  "<strong>更新について</strong> ニュースは国内外の約20媒体の RSS（10分ごと）、新着プロダクトは SolanaFloor・Helius、スキルと MCP は GitHub、ハッカソンは hackathons.solana.com、話題のトークンは GeckoTerminal と DexScreener から自動で集めます。手元の一覧は <time datetime=\"2026-12-20\">2026年12月20日</time> 時点のもので、 <code>data.js</code> を編集すると画面に反映されます。": "<strong>About updates</strong> News is collected automatically from RSS feeds from about 20 Japanese and international outlets every 10 minutes. New products come from SolanaFloor and Helius, skills and MCP from GitHub, hackathons from hackathons.solana.com, and trending tokens from GeckoTerminal and DexScreener. The local list is current as of <time datetime=\"2026-12-20\">December 20, 2026</time>. Edit <code>data.js</code> to update what appears on the site.",
+  "<strong>更新について</strong> ニュースは国内外の13媒体の RSS（10分ごと）、新着プロダクトは SolanaFloor・Helius、スキルと MCP は GitHub、ハッカソンは hackathons.solana.com、話題のトークンは GeckoTerminal と DexScreener から自動で集めます。手元の一覧は <time datetime=\"2026-12-20\">2026年12月20日</time> 時点のもので、 <code>data.js</code> を編集すると画面に反映されます。": "<strong>About updates</strong> News is collected automatically from RSS feeds from 13 Japanese and international outlets every 10 minutes. New products come from SolanaFloor and Helius, skills and MCP from GitHub, hackathons from hackathons.solana.com, and trending tokens from GeckoTerminal and DexScreener. The local list is current as of <time datetime=\"2026-12-20\">December 20, 2026</time>. Edit <code>data.js</code> to update what appears on the site.",
   "ニュースは元記事、プロダクトは公式の発表、価格やネットワークの数値は取得元を、各カードとページ下部に書きます。自動で集めたニュースは、見出しと元記事へのリンク、報じた媒体の数だけを載せ、記事の文章は写しません。": "We list original articles for news, official announcements for products, and data sources for prices and network metrics on each card and at the bottom of the page. Automatically collected news includes only headlines, links to original articles, and the number of outlets covering each story. We do not copy article text.",
   "{n}社が報道": "Covered by {n} outlets",
   "英語記事": "English article",
+  "自動の情報と手元の情報を分ける": "Keep automatic updates and edited lists apart",
+  "ニュースの並び、新着プロダクト、話題のトークンは、公開情報から自動で更新します。プロダクトや用語の説明は、出典を確かめてから載せます。自動の欄に誤りを見つけたら、直すか外します。": "News rankings, new product listings, and trending tokens update automatically from public information. Product and term descriptions are checked against their sources before they are added. When we find an error in an automatic section, we correct or remove it.",
+  "ニュースを、報じた媒体の多い話題から並べるようにしました。利用規約を追加し、プライバシーポリシーを書き直しました。": "News is now ordered by how many outlets cover each topic. We added terms of use and rewrote the privacy policy.",
+  "この利用規約は、Solana Info JPを使うすべての方に適用します。登録は不要で、無料で使えます。": "These terms apply to everyone who uses Solana Info JP. No registration is needed, and the site is free to use.",
+  "掲載するのは、元の媒体の見出し・リンク・媒体名・日時・報じた媒体の数で、見出しの権利は各媒体にあります。日本語版には、英語の見出しを訳したものもあります。正確な内容は元記事でお確かめください。": "The site displays headlines from the original outlets, links, outlet names, dates and times, and the number of outlets reporting the news; rights to the headlines belong to each outlet. The Japanese version also includes translations of some English headlines. Please check the original articles for accurate details.",
+  "このサイトの文章と絵は、サイト名と掲載ページのURLを添えて引用できます。丸ごとの転載はお控えください。記号などの素材は、それぞれのライセンスに従ってお使いください。": "You may quote text and illustrations from this site if you include the site name and the URL of the relevant page. Please do not reproduce them in full. Follow the applicable licenses when using assets such as symbols.",
+  "大量のアクセスで運営を妨げることや、内容を改ざんして広めることは禁止します。公式サイトや運営者のふりをすること、法令に反する使い方も禁止します。": "You must not disrupt the site with excessive requests or alter its content and spread it. You must also not impersonate an official site or the site operator, or use the site unlawfully.",
+  "/api/newsと/api/updatesは、このサイトの表示用ですが、個人での確認にも使えます。データの権利は提供元にあり、再配布や商用利用は提供元の条件に従います。これらのAPIは、予告なく変わったり止まったりすることがあります。": "/api/news and /api/updates are intended to display content on this site, but you may also use them for personal checks. Rights to the data belong to its providers, and redistribution or commercial use is subject to their terms. These APIs may change or stop working without notice.",
+  "サイトの内容を変更したり、公開を終了したりすることがあります。その際、事前にお知らせしない場合があります。": "We may change the site's content or stop making it available. We may do so without advance notice.",
+  "規約を変更したときは、このページに掲載し、更新履歴に日付を記載します。": "When we change these terms, we will post the updated terms on this page and record the date in the revision history.",
+  "Solana Info JPには、会員登録、アクセス解析、広告の配信はありません。サイトとしてCookieは使いません。": "Solana Info JP has no member registration, analytics, or advertising. The site itself does not use cookies.",
+  "選んだ表示言語だけを、ブラウザ内のlocalStorageに保存します。この情報は運営者には送られません。ブラウザの設定で削除できます。": "We save only your selected display language in your browser's localStorage. This information is not sent to the site operator. You can delete it through your browser settings.",
+  "ページを開くと、ブラウザからCoinGecko、Solanaの公開RPC、Google Fontsへ直接通信します。それぞれ、価格の表示、ネットワークの状態の表示、文字の書体の読み込みに使います。": "When you open a page, your browser connects directly to CoinGecko, a public Solana RPC, and Google Fonts. These services are used to display prices, display network status, and load fonts, respectively.",
+  "この通信では、IPアドレスやブラウザの種類などが外部サービスに送られます。送られた情報の扱いは、各サービスのプライバシーポリシーに従います。": "These connections send information such as your IP address and browser type to the external services. Each service handles this information under its own privacy policy.",
+  "サイトの配信に使うサービスが、安全な運用のために、IPアドレスや日時などのアクセス記録を扱うことがあります。": "Services used to deliver the site may process access logs, including IP addresses and dates and times, to keep the service secure.",
+  "お問い合わせで受け取った連絡先と内容は、返答と必要な対応にだけ使います。法令による求めがある場合を除き、本人の同意なく第三者に渡しません。": "We use the contact details and information received through inquiries only to reply and take any necessary action. We do not share them with third parties without the person's consent, unless required by law.",
+  "アクセス解析や広告の配信を始める場合は、開始前にこの方針を改めてお知らせします。": "If we introduce analytics or advertising, we will update this policy and announce the change before starting.",
+  "利用規約": "Terms of use",
 };

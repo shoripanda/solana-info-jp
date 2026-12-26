@@ -21,11 +21,15 @@ if (problems.length) {
 const html = mapHtml(await read('index.html'), (s) => EN[s])
   .replace('<html lang="ja">', '<html lang="en">')
   // 日本語版だけに要る、最初の言語の振り分けを外す。
-  .replace(/\n\s*<script>[\s\S]*?<\/script>/, '')
+  .replace(/\n\s*<script src="\.\/lang\.js"><\/script>/, '')
+  // 検索と共有のための情報を、英語版の URL と画像に替える。
+  .replace(/(rel="canonical" href|og:url" content)="__SITE_URL__\/"/g, '$1="__SITE_URL__/en/"')
+  .replace('content="ja_JP"', 'content="en_US"')
+  .replace('/og-ja.png', '/og-en.png')
   .replaceAll('href="./en/"', 'href="@@EN"')
   .replaceAll('href="./"', 'href="../"')
   .replaceAll('href="@@EN"', 'href="./"')
-  .replace(/(href|src)="\.\/(favicon\.svg|styles\.css|app\.js)"/g, '$1="../$2"')
+  .replace(/(href|src)="\.\/(favicon\.svg|apple-touch-icon\.png|styles\.css|app\.js)"/g, '$1="../$2"')
   .replace('lang="en">English', 'lang="en" aria-current="true">English')
   .replace('lang="ja" aria-current="true">', 'lang="ja">');
 

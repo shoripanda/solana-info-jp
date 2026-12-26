@@ -27,6 +27,9 @@
 | `en/index.html` | 英語版のページ。`npm run build:sites` が作るので、直接編集しない |
 | `news.mjs` | ニュースの自動取得（ローカルと公開版で共用） |
 | `updates.mjs` | チェーンの指標・開発の動き・新着プロダクト・スキル・MCP・ハッカソン・話題のトークンの自動取得 |
+| `respond.mjs` | 配信のヘッダー（CSP など）と、URL を差し込むファイルの一覧 |
+| `lang.js` | 初めて開いた人を、ブラウザの言語に合わせて振り分ける |
+| `PUBLISH.md` | 公開前に決めること、公開の手順、媒体ごとの利用条件 |
 | `server.mjs` | ローカルサーバー（`/api/news`、`/api/updates` も担当） |
 | `sites/` | 公開用（`manifest.json`、`worker.mjs`、`build.mjs`） |
 | `llms.txt` | AI エージェント向けのサイト案内（公開 URL でも読める） |

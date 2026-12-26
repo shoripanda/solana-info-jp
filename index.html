@@ -10,26 +10,29 @@
     />
     <title>Solana Info JP｜ソラナのニュース・プロダクト・スキル・ミームコイン</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap"
       rel="stylesheet"
     />
-    <link rel="alternate" hreflang="ja" href="./" />
-    <link rel="alternate" hreflang="en" href="./en/" />
+    <link rel="canonical" href="__SITE_URL__/" />
+    <link rel="alternate" hreflang="ja" href="__SITE_URL__/" />
+    <link rel="alternate" hreflang="en" href="__SITE_URL__/en/" />
+    <link rel="alternate" hreflang="x-default" href="__SITE_URL__/en/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Solana Info JP" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:url" content="__SITE_URL__/" />
+    <meta property="og:title" content="Solana Info JP｜ソラナのニュース・プロダクト・スキル・ミームコイン" />
+    <meta property="og:description" content="Solana のニュース、新しく出たプロダクト、AI エージェント向けのスキルと MCP、ミームコインの動きを日本語でまとめる非公式の情報サイト。" />
+    <meta property="og:image" content="__SITE_URL__/og-ja.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="./styles.css" />
-    <script>
-      // 初めて開いた人は、ブラウザの言語に合わせる。一度選んだ言語は覚える。
-      (function () {
-        var saved = null;
-        try { saved = localStorage.getItem('lang'); } catch (e) {}
-        var inside = document.referrer.indexOf(location.origin + '/') === 0;
-        var bot = /bot|crawl|spider|preview/i.test(navigator.userAgent);
-        var other = !/^ja/i.test(navigator.language || 'ja');
-        if (!inside && !bot && (saved ? saved === 'en' : other)) location.replace('./en/' + location.hash);
-      })();
-    </script>
+    <script src="./lang.js"></script>
   </head>
   <body id="top">
     <a class="skip-link" href="#main">本文へ</a>
@@ -38,15 +41,9 @@
       <div class="wrap header-inner">
         <a class="brand" href="#top" aria-label="Solana Info JP の先頭へ">
           <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
-            <defs>
-              <linearGradient id="brand-grad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#9945ff" />
-                <stop offset="1" stop-color="#14f195" />
-              </linearGradient>
-            </defs>
-            <rect width="40" height="40" rx="10" fill="#151124" />
-            <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="rgba(255,255,255,0.14)" />
-            <path fill="url(#brand-grad)" d="M11.5 10.5h19l-3.8 4.5h-19zM7.5 17.75h19l3.8 4.5h-19zM11.5 25h19l-3.8 4.5h-19z" />
+            <rect width="40" height="40" rx="10" fill="#14f195" />
+            <circle cx="20" cy="11.2" r="3.4" fill="#0b0914" />
+            <path fill="#0b0914" d="M14.2 17.4h9v11.4h3.6v4.4H13.6v-4.4h4.2v-7h-3.6z" />
           </svg>
           <span class="brand-text">
             <span class="brand-name">Solana Info</span>
@@ -319,7 +316,7 @@
               <span class="section-count">運営者情報・編集方針</span>
             </div>
             <p class="section-desc">
-              運営者、情報の集め方、編集の考え方、免責事項、プライバシーポリシーをまとめています。出典はページ下部に一覧にしています。
+              運営者、情報の集め方、編集の考え方、免責事項、利用規約、プライバシーポリシーをまとめています。出典はページ下部に一覧にしています。
             </p>
           </header>
           <div class="about-grid">
@@ -335,6 +332,10 @@
             <section class="about-card" id="disclaimer" aria-labelledby="disclaimer-title">
               <h3 class="sub-title" id="disclaimer-title">免責事項</h3>
               <ul class="about-list" id="disclaimer-list"></ul>
+            </section>
+            <section class="about-card" id="terms" aria-labelledby="terms-title">
+              <h3 class="sub-title" id="terms-title">利用規約</h3>
+              <ul class="about-list" id="terms-list"></ul>
             </section>
             <section class="about-card" id="privacy" aria-labelledby="privacy-title">
               <h3 class="sub-title" id="privacy-title">プライバシーポリシー</h3>
@@ -356,15 +357,9 @@
             <div class="footer-intro">
               <a class="brand brand-foot" href="#top" aria-label="Solana Info JP の先頭へ">
                 <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="brand-grad-foot" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stop-color="#9945ff" />
-                      <stop offset="1" stop-color="#14f195" />
-                    </linearGradient>
-                  </defs>
-                  <rect width="40" height="40" rx="10" fill="#151124" />
-                  <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="rgba(255,255,255,0.14)" />
-                  <path fill="url(#brand-grad-foot)" d="M11.5 10.5h19l-3.8 4.5h-19zM7.5 17.75h19l3.8 4.5h-19zM11.5 25h19l-3.8 4.5h-19z" />
+                  <rect width="40" height="40" rx="10" fill="#14f195" />
+                  <circle cx="20" cy="11.2" r="3.4" fill="#0b0914" />
+                  <path fill="#0b0914" d="M14.2 17.4h9v11.4h3.6v4.4H13.6v-4.4h4.2v-7h-3.6z" />
                 </svg>
                 <span class="brand-text">
                   <span class="brand-name">Solana Info</span>
@@ -382,7 +377,7 @@
           <div class="footer-notes">
             <p>
               <strong>更新について</strong>
-              ニュースは国内外の約20媒体の RSS（10分ごと）、新着プロダクトは SolanaFloor・Helius、スキルと MCP は GitHub、ハッカソンは hackathons.solana.com、話題のトークンは GeckoTerminal と DexScreener から自動で集めます。手元の一覧は
+              ニュースは国内外の13媒体の RSS（10分ごと）、新着プロダクトは SolanaFloor・Helius、スキルと MCP は GitHub、ハッカソンは hackathons.solana.com、話題のトークンは GeckoTerminal と DexScreener から自動で集めます。手元の一覧は
               <time datetime="2026-12-20">2026年12月20日</time> 時点のもので、
               <code>data.js</code> を編集すると画面に反映されます。
             </p>
@@ -392,7 +387,7 @@
             </p>
             <p>
               <strong>価格について</strong>
-              SOL と主要ミームコインの価格は CoinGecko、スロットとエポックは Solana の公開 RPC から取得しています。取得できないときは参考値を表示します。
+              SOL と主要ミームコインの価格は CoinGecko（<a href="https://www.coingecko.com/" target="_blank" rel="noopener noreferrer">Powered by CoinGecko<span class="sr-only">（新しいタブで開く）</span></a>）、スロットとエポックは Solana の公開 RPC から取得しています。取得できないときは参考値を表示します。
             </p>
             <p>
               <strong>機械での利用について</strong>
@@ -410,6 +405,7 @@
               <a href="#operator">運営者情報</a>
               <a href="#policy">編集方針</a>
               <a href="#disclaimer">免責事項</a>
+              <a href="#terms">利用規約</a>
               <a href="#privacy">プライバシーポリシー</a>
               <a href="#history">更新履歴</a>
               <a href="#sources">出典</a>

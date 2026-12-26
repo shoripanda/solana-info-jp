@@ -22,6 +22,21 @@
       "name": "data.js",
       "type": "esm",
       "path": "../data.js"
+    },
+    {
+      "name": "trends.mjs",
+      "type": "esm",
+      "path": "../trends.mjs"
+    },
+    {
+      "name": "news-ja.js",
+      "type": "esm",
+      "path": "../news-ja.js"
+    },
+    {
+      "name": "respond.mjs",
+      "type": "esm",
+      "path": "../respond.mjs"
     }
   ],
   "assetsDirectory": "assets",

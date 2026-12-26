@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "node server.mjs",
     "start": "node server.mjs",
-    "build:sites": "node sites/build.mjs"
+    "build:sites": "node sites/build.mjs",
+    "check:release": "node sites/check-release.mjs"
   }
 }

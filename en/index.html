@@ -6,18 +6,31 @@
     <meta name="theme-color" content="#0b0914" />
     <meta
       name="description"
-      content="An unofficial information site covering Solana news, new products, skills and MCP for AI agents, and meme coin activity in Japanese."
+      content="An unofficial information site covering Solana news, new products, skills and MCP for AI agents, and meme coin activity."
     />
     <title>Solana Info JP | Solana news, products, skills and meme coins</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap"
       rel="stylesheet"
     />
-    <link rel="alternate" hreflang="ja" href="../" />
-    <link rel="alternate" hreflang="en" href="./" />
+    <link rel="canonical" href="__SITE_URL__/en/" />
+    <link rel="alternate" hreflang="ja" href="__SITE_URL__/" />
+    <link rel="alternate" hreflang="en" href="__SITE_URL__/en/" />
+    <link rel="alternate" hreflang="x-default" href="__SITE_URL__/en/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Solana Info JP" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="__SITE_URL__/en/" />
+    <meta property="og:title" content="Solana Info JP | Solana news, products, skills and meme coins" />
+    <meta property="og:description" content="An unofficial information site covering Solana news, new products, skills and MCP for AI agents, and meme coin activity." />
+    <meta property="og:image" content="__SITE_URL__/og-en.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="../styles.css" />
   </head>
   <body id="top">
@@ -27,15 +40,9 @@
       <div class="wrap header-inner">
         <a class="brand" href="#top" aria-label="Back to Solana Info JP home">
           <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
-            <defs>
-              <linearGradient id="brand-grad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#9945ff" />
-                <stop offset="1" stop-color="#14f195" />
-              </linearGradient>
-            </defs>
-            <rect width="40" height="40" rx="10" fill="#151124" />
-            <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="rgba(255,255,255,0.14)" />
-            <path fill="url(#brand-grad)" d="M11.5 10.5h19l-3.8 4.5h-19zM7.5 17.75h19l3.8 4.5h-19zM11.5 25h19l-3.8 4.5h-19z" />
+            <rect width="40" height="40" rx="10" fill="#14f195" />
+            <circle cx="20" cy="11.2" r="3.4" fill="#0b0914" />
+            <path fill="#0b0914" d="M14.2 17.4h9v11.4h3.6v4.4H13.6v-4.4h4.2v-7h-3.6z" />
           </svg>
           <span class="brand-text"> <span class="brand-name">Solana Info</span> <span class="brand-jp">News and data</span> </span> </a>
         <nav class="nav" aria-label="On this page">
@@ -288,7 +295,7 @@
               <span class="section-count">About and editorial policy</span>
             </div>
             <p class="section-desc">
-              Learn about the operator, how we collect information, our editorial approach, disclaimers and privacy policy. Sources are listed at the bottom of the page.
+              Learn about the operator, how we collect information, our editorial approach, disclaimers, terms of use and privacy policy. Sources are listed at the bottom of the page.
             </p>
           </header>
           <div class="about-grid">
@@ -304,6 +311,10 @@
             <section class="about-card" id="disclaimer" aria-labelledby="disclaimer-title">
               <h3 class="sub-title" id="disclaimer-title">Disclaimer</h3>
               <ul class="about-list" id="disclaimer-list"></ul>
+            </section>
+            <section class="about-card" id="terms" aria-labelledby="terms-title">
+              <h3 class="sub-title" id="terms-title">Terms of use</h3>
+              <ul class="about-list" id="terms-list"></ul>
             </section>
             <section class="about-card" id="privacy" aria-labelledby="privacy-title">
               <h3 class="sub-title" id="privacy-title">Privacy policy</h3>
@@ -325,15 +336,9 @@
             <div class="footer-intro">
               <a class="brand brand-foot" href="#top" aria-label="Back to Solana Info JP home">
                 <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="brand-grad-foot" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stop-color="#9945ff" />
-                      <stop offset="1" stop-color="#14f195" />
-                    </linearGradient>
-                  </defs>
-                  <rect width="40" height="40" rx="10" fill="#151124" />
-                  <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="rgba(255,255,255,0.14)" />
-                  <path fill="url(#brand-grad-foot)" d="M11.5 10.5h19l-3.8 4.5h-19zM7.5 17.75h19l3.8 4.5h-19zM11.5 25h19l-3.8 4.5h-19z" />
+                  <rect width="40" height="40" rx="10" fill="#14f195" />
+                  <circle cx="20" cy="11.2" r="3.4" fill="#0b0914" />
+                  <path fill="#0b0914" d="M14.2 17.4h9v11.4h3.6v4.4H13.6v-4.4h4.2v-7h-3.6z" />
                 </svg>
                 <span class="brand-text"> <span class="brand-name">Solana Info</span> <span class="brand-jp">News and data</span> </span> </a>
               <h2 id="sources-title" class="footer-title">Sources and references</h2>
@@ -346,13 +351,13 @@
 
           <div class="footer-notes">
             <p>
-              <strong>About updates</strong> News is collected automatically from RSS feeds from about 20 Japanese and international outlets every 10 minutes. New products come from SolanaFloor and Helius, skills and MCP from GitHub, hackathons from hackathons.solana.com, and trending tokens from GeckoTerminal and DexScreener. The local list is current as of <time datetime="2026-12-20">December 20, 2026</time>. Edit <code>data.js</code> to update what appears on the site.
+              <strong>About updates</strong> News is collected automatically from RSS feeds from 13 Japanese and international outlets every 10 minutes. New products come from SolanaFloor and Helius, skills and MCP from GitHub, hackathons from hackathons.solana.com, and trending tokens from GeckoTerminal and DexScreener. The local list is current as of <time datetime="2026-12-20">December 20, 2026</time>. Edit <code>data.js</code> to update what appears on the site.
             </p>
             <p>
               <strong>About the images</strong> We create card illustrations based on each article's figures, countries and topics. Symbols use Tabler Icons (MIT License), and country outlines use Natural Earth (public domain).
             </p>
             <p>
-              <strong>Prices</strong> SOL and major meme coin prices come from CoinGecko. Slot and epoch data come from Solana's public RPC. Reference values are shown when data is unavailable.
+              <strong>Prices</strong> SOL and major meme coin prices come from CoinGecko (<a href="https://www.coingecko.com/" target="_blank" rel="noopener noreferrer">Powered by CoinGecko<span class="sr-only"> (opens in a new tab)</span></a>). Slot and epoch data come from Solana's public RPC. Reference values are shown when data is unavailable.
             </p>
             <p>
               <strong>Machine-readable access</strong> Published data is available in <code>data.js</code>, and automatically collected news and updates are available through <code>/api/news</code> and <code>/api/updates</code>. Editorial procedures are in the repository’s <code>AGENTS.md</code>. Check the sources and original articles before republishing.
@@ -364,7 +369,7 @@
               <strong>Caution</strong> This site does not provide investment advice. Crypto asset prices can fluctuate sharply. Trading in meme coins, especially newly created tokens, can stop within hours. Always do your own research (DYOR) and use only money you can afford to lose.
             </p>
             <nav class="footer-links" aria-label="Site information">
-              <a href="#operator">About</a> <a href="#policy">Editorial policy</a> <a href="#disclaimer">Disclaimer</a> <a href="#privacy">Privacy policy</a> <a href="#history">Update history</a> <a href="#sources">Sources</a>
+              <a href="#operator">About</a> <a href="#policy">Editorial policy</a> <a href="#disclaimer">Disclaimer</a> <a href="#terms">Terms of use</a> <a href="#privacy">Privacy policy</a> <a href="#history">Update history</a> <a href="#sources">Sources</a>
             </nav>
             <div class="footer-bottom">
               <p class="copyright">© 2026 Solana Info JP · Unofficial fan site</p>
