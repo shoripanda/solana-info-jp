@@ -70,5 +70,5 @@ createServer(async (req, res) => {
     res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' }).end(page);
   }
 }).listen(port, '0.0.0.0', () => {
-  console.log(`Solana Info JP: http://localhost:${port}`);
+  console.log(`Solfon: http://localhost:${port}`);
 });

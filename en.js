@@ -14,12 +14,12 @@ export default {
   "大きな障害の報告あり": "Major outage reported",
   "重大な障害の報告あり": "Critical outage reported",
   "メンテナンス中": "Under maintenance",
-  "Solana Info JP｜ソラナのニュース・プロダクト・スキル・ミームコイン":
-    "Solana Info JP | Solana news, products, skills and meme coins",
+  "Solfon｜ソラナのニュース・プロダクト・スキル・ミームコイン":
+    "Solfon | Solana news, products, skills and meme coins",
   "<a class=\"skip-link\" href=\"#main\">本文へ</a>":
     "<a class=\"skip-link\" href=\"#main\">Skip to content</a>",
-  "<span class=\"brand-text\"> <span class=\"brand-name\">Solana Info</span> <span class=\"brand-jp\">ソラナ情報局</span> </span> </a>":
-    "<span class=\"brand-text\"> <span class=\"brand-name\">Solana Info</span> <span class=\"brand-jp\">News and data</span> </span> </a>",
+  "<span class=\"brand-text\"> <span class=\"brand-name\">Solfon</span> <span class=\"brand-jp\">ソラナの非公式情報サイト</span> </span> </a>":
+    "<span class=\"brand-text\"> <span class=\"brand-name\">Solfon</span> <span class=\"brand-jp\">Unofficial Solana guide</span> </span> </a>",
   "<a href=\"#pulse\" data-spy=\"pulse\">状況</a> <a href=\"#news\" data-spy=\"news\">ニュース</a> <a href=\"#dev\" data-spy=\"dev\">開発</a> <a href=\"#products\" data-spy=\"products\">プロダクト</a> <a href=\"#skills\" data-spy=\"skills\">スキル・MCP</a> <a href=\"#hackathons\" data-spy=\"hackathons\">ハッカソン</a> <a href=\"#memes\" data-spy=\"memes\">ミーム</a> <a href=\"#sources\" data-spy=\"sources\">出典</a> <a href=\"#about\" data-spy=\"about\">運営者情報</a>":
     "<a href=\"#pulse\" data-spy=\"pulse\">Status</a> <a href=\"#news\" data-spy=\"news\">News</a> <a href=\"#dev\" data-spy=\"dev\">Protocol</a> <a href=\"#products\" data-spy=\"products\">Products</a> <a href=\"#skills\" data-spy=\"skills\">Skills and MCP</a> <a href=\"#hackathons\" data-spy=\"hackathons\">Hackathons</a> <a href=\"#memes\" data-spy=\"memes\">Memes</a> <a href=\"#sources\" data-spy=\"sources\">Sources</a> <a href=\"#about\" data-spy=\"about\">About</a>",
   "<a href=\"./en/\" hreflang=\"en\" lang=\"en\">English</a> <a href=\"./\" hreflang=\"ja\" lang=\"ja\" aria-current=\"true\">日本語</a>":
@@ -104,18 +104,18 @@ export default {
     "<strong>Prices</strong> SOL and major meme coin prices come from CoinGecko (<a href=\"https://www.coingecko.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Powered by CoinGecko<span class=\"sr-only\"> (opens in a new tab)</span></a>). Slot and epoch data come from Solana's public RPC. Reference values are shown when data is unavailable.",
   "<strong>機械での利用について</strong> 掲載データは <code>data.js</code>、自動で集めたニュースと新着は <code>/api/news</code> と <code>/api/updates</code> から機械でも読めます。編集の手順はリポジトリの <code>AGENTS.md</code> にあります。転載するときは、出典と元記事を確認してください。":
     "<strong>Machine-readable access</strong> Published data is available in <code>data.js</code>, and automatically collected news and updates are available through <code>/api/news</code> and <code>/api/updates</code>. Editorial procedures are in the repository’s <code>AGENTS.md</code>. Check the sources and original articles before republishing.",
-  "<strong>引用について</strong> 当サイトの文章を引用するときは、サイト名（Solana Info JP）と該当ページの URL を明記してください。記事・画像の無断転載はお断りします。":
-    "<strong>Quoting our content</strong> When quoting text from this site, include the site name (Solana Info JP) and the URL of the relevant page. Articles and images may not be reproduced without permission.",
+  "<strong>引用について</strong> 当サイトの文章を引用するときは、サイト名（Solfon）と該当ページの URL を明記してください。記事・画像の無断転載はお断りします。":
+    "<strong>Quoting our content</strong> When quoting text from this site, include the site name (Solfon) and the URL of the relevant page. Articles and images may not be reproduced without permission.",
   "<strong>注意</strong> 本サイトの内容は投資助言ではありません。暗号資産の価格は大きく変動します。ミームコイン、特に出来たばかりのトークンは数時間で取引が止まることがあります。必ず自分で調べ（DYOR）、失っても困らない資金だけを使ってください。":
     "<strong>Caution</strong> This site does not provide investment advice. Crypto asset prices can fluctuate sharply. Trading in meme coins, especially newly created tokens, can stop within hours. Always do your own research (DYOR) and use only money you can afford to lose.",
   "<a href=\"#operator\">運営者情報</a> <a href=\"#policy\">編集方針</a> <a href=\"#disclaimer\">免責事項</a> <a href=\"#terms\">利用規約</a> <a href=\"#privacy\">プライバシーポリシー</a> <a href=\"#history\">更新履歴</a> <a href=\"#sources\">出典</a>":
     "<a href=\"#operator\">About</a> <a href=\"#policy\">Editorial policy</a> <a href=\"#disclaimer\">Disclaimer</a> <a href=\"#terms\">Terms of use</a> <a href=\"#privacy\">Privacy policy</a> <a href=\"#history\">Update history</a> <a href=\"#sources\">Sources</a>",
-  "© 2026 Solana Info JP ・ 非公式ファンサイト": "© 2026 Solana Info JP · Unofficial fan site",
+  "© 2026 Solfon ・ 非公式ファンサイト": "© 2026 Solfon · Unofficial fan site",
   "<a class=\"to-top\" href=\"#top\">ページの先頭へ戻る ↑</a>":
     "<a class=\"to-top\" href=\"#top\">Back to top ↑</a>",
   "Solana のニュース、新しく出たプロダクト、AI エージェント向けのスキルと MCP、ミームコインの動きを日本語でまとめる非公式の情報サイト。":
     "An unofficial information site covering Solana news, new products, skills and MCP for AI agents, and meme coin activity.",
-  "Solana Info JP の先頭へ": "Back to Solana Info JP home",
+  "Solfon の先頭へ": "Back to Solfon home",
   "ページ内メニュー": "On this page",
   "表示する言語": "Display language",
   "Solana の市況とネットワーク": "Solana market and network",
@@ -150,8 +150,8 @@ export default {
   "カードの絵は、記事の数字・国・話題をもとにこのサイトで作ります。配信元の写真や会社のロゴは使いません。誤りや権利上の懸念の連絡があれば確認し、訂正または削除します。":
     "We create card illustrations based on the figures, countries and topics in each article. We do not use publishers' photos or company logos. We review reports of errors or rights concerns and correct or remove content as needed.",
   "引用のルール": "Quotation guidelines",
-  "当サイトの文章を引用するときは、サイト名（Solana Info JP）と該当ページの URL を明記してください。無断での転載はお断りします。":
-    "When quoting text from this site, include the site name (Solana Info JP) and the relevant page URL. Republishing without permission is not allowed.",
+  "当サイトの文章を引用するときは、サイト名（Solfon）と該当ページの URL を明記してください。無断での転載はお断りします。":
+    "When quoting text from this site, include the site name (Solfon) and the relevant page URL. Republishing without permission is not allowed.",
   "Colosseum 第6回": "Colosseum 6",
   "2026年秋": "Fall 2026",
   "2026年9月14日〜10月12日": "September 14 to October 12, 2026",
@@ -363,7 +363,7 @@ export default {
   "暗号資産・NFT・SBT などをスマートフォンで管理するノンカストディアルウォレットの HashPort Wallet が Solana に対応しました。SOL のステーキングと、Solana 上の USDC の預け入れもできます。":
     "HashPort Wallet, a non-custodial smartphone wallet for crypto assets, NFTs and SBTs, now supports Solana. Users can also stake SOL and deposit USDC on Solana.",
   "サイト名": "Site name",
-  "Solana Info JP（ソラナ情報局）": "Solana Info JP (News and data)",
+  "Solfon（ソルフォン）": "Solfon",
   "運営者": "Operator",
   "サイトの種類": "Site type",
   "Solana の非公式情報サイト": "An unofficial Solana information site",
@@ -571,16 +571,17 @@ export default {
   "英語記事": "English article",
   "自動の情報と手元の情報を分ける": "Keep automatic updates and edited lists apart",
   "ニュースの並び、新着プロダクト、話題のトークンは、公開情報から自動で更新します。プロダクトや用語の説明は、出典を確かめてから載せます。自動の欄に誤りを見つけたら、直すか外します。": "News rankings, new product listings, and trending tokens update automatically from public information. Product and term descriptions are checked against their sources before they are added. When we find an error in an automatic section, we correct or remove it.",
+  "サイト名を Solfon に変えました。": "Renamed the site to Solfon.",
   "運営者名とお問い合わせ先を記載しました。": "Added the operator name and contact details.",
   "ニュースを、報じた媒体の多い話題から並べるようにしました。利用規約を追加し、プライバシーポリシーを書き直しました。": "News is now ordered by how many outlets cover each topic. We added terms of use and rewrote the privacy policy.",
-  "この利用規約は、Solana Info JPを使うすべての方に適用します。登録は不要で、無料で使えます。": "These terms apply to everyone who uses Solana Info JP. No registration is needed, and the site is free to use.",
+  "この利用規約は、Solfonを使うすべての方に適用します。登録は不要で、無料で使えます。": "These terms apply to everyone who uses Solfon. No registration is needed, and the site is free to use.",
   "掲載するのは、元の媒体の見出し・リンク・媒体名・日時・報じた媒体の数で、見出しの権利は各媒体にあります。日本語版には、英語の見出しを訳したものもあります。正確な内容は元記事でお確かめください。": "The site displays headlines from the original outlets, links, outlet names, dates and times, and the number of outlets reporting the news; rights to the headlines belong to each outlet. The Japanese version also includes translations of some English headlines. Please check the original articles for accurate details.",
   "このサイトの文章と絵は、サイト名と掲載ページのURLを添えて引用できます。丸ごとの転載はお控えください。記号などの素材は、それぞれのライセンスに従ってお使いください。": "You may quote text and illustrations from this site if you include the site name and the URL of the relevant page. Please do not reproduce them in full. Follow the applicable licenses when using assets such as symbols.",
   "大量のアクセスで運営を妨げることや、内容を改ざんして広めることは禁止します。公式サイトや運営者のふりをすること、法令に反する使い方も禁止します。": "You must not disrupt the site with excessive requests or alter its content and spread it. You must also not impersonate an official site or the site operator, or use the site unlawfully.",
   "/api/newsと/api/updatesは、このサイトの表示用ですが、個人での確認にも使えます。データの権利は提供元にあり、再配布や商用利用は提供元の条件に従います。これらのAPIは、予告なく変わったり止まったりすることがあります。": "/api/news and /api/updates are intended to display content on this site, but you may also use them for personal checks. Rights to the data belong to its providers, and redistribution or commercial use is subject to their terms. These APIs may change or stop working without notice.",
   "サイトの内容を変更したり、公開を終了したりすることがあります。その際、事前にお知らせしない場合があります。": "We may change the site's content or stop making it available. We may do so without advance notice.",
   "規約を変更したときは、このページに掲載し、更新履歴に日付を記載します。": "When we change these terms, we will post the updated terms on this page and record the date in the revision history.",
-  "Solana Info JPには、会員登録、アクセス解析、広告の配信はありません。サイトとしてCookieは使いません。": "Solana Info JP has no member registration, analytics, or advertising. The site itself does not use cookies.",
+  "Solfonには、会員登録、アクセス解析、広告の配信はありません。サイトとしてCookieは使いません。": "Solfon has no member registration, analytics, or advertising. The site itself does not use cookies.",
   "選んだ表示言語だけを、ブラウザ内のlocalStorageに保存します。この情報は運営者には送られません。ブラウザの設定で削除できます。": "We save only your selected display language in your browser's localStorage. This information is not sent to the site operator. You can delete it through your browser settings.",
   "ページを開くと、ブラウザからCoinGecko、Solanaの公開RPC、Google Fontsへ直接通信します。それぞれ、価格の表示、ネットワークの状態の表示、文字の書体の読み込みに使います。": "When you open a page, your browser connects directly to CoinGecko, a public Solana RPC, and Google Fonts. These services are used to display prices, display network status, and load fonts, respectively.",
   "この通信では、IPアドレスやブラウザの種類などが外部サービスに送られます。送られた情報の扱いは、各サービスのプライバシーポリシーに従います。": "These connections send information such as your IP address and browser type to the external services. Each service handles this information under its own privacy policy.",

@@ -41,7 +41,7 @@ const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 // 日付が壊れた記事が先頭に居座らないように、1日より先の日付は載せない。
 const MAX_FUTURE_MS = 24 * 60 * 60 * 1000;
 const SOLANA_KEYWORD = /solana|ソラナ|\$SOL|\bSOL\b/i;
-const REQUEST_HEADERS = { 'user-agent': 'Mozilla/5.0 (compatible; SolanaInfoJP/1.0)' };
+const REQUEST_HEADERS = { 'user-agent': 'Mozilla/5.0 (compatible; Solfon/1.0)' };
 
 // 見出しの言葉から、ニュースの絞り込み用の分類を決める。
 const NEWS_CATEGORY_RULES = [

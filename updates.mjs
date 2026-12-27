@@ -6,7 +6,7 @@
 
 import { PRODUCTS, SIMD_NOTES } from './data.js';
 
-const REQUEST_HEADERS = { 'user-agent': 'Mozilla/5.0 (compatible; SolanaInfoJP/1.0)' };
+const REQUEST_HEADERS = { 'user-agent': 'Mozilla/5.0 (compatible; Solfon/1.0)' };
 const TTL = {
   skills: 30 * 60 * 1000,
   hackathons: 10 * 60 * 1000,

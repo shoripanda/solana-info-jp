@@ -6,7 +6,7 @@
 
 - [x] **お問い合わせ先**: X の @reposapo と、テレグラムの @Shoristepn にします（2026年12月27日に決定）。`data.js` の `OPERATOR` に書いてあります。
 - [x] **運営者名の出し方**: 「Shorixyz」と表示します（2026年12月27日に決定）。
-- [ ] **サイト名**: Solana Foundation の商標のルール（https://solana.com/branding ）では、商標をほかの名前や一般的な語と組み合わせるには書面の許可が要るとされています。「Solana Info JP」はこれに当たる可能性があります。許可を取るか、Solana を含まない名前に変えます。ルールの原文は自動では開けなかったので、公開前に運営者が読んで確かめてください。
+- [x] **サイト名**: 「Solfon」（読みはソルフォン）にします（2026年12月27日に決定）。Solana Foundation の指針は、Solana の名前をほかの語と組み合わせることを、書面の許可がない限り禁じているため、名前には Solana を入れません。Sol で始まる名前がこの決まりに当たるかは確かめられていません。solfon.com は他人が登録済みです。商標の登録は調べていません。
 - [ ] **DefiLlama の数字**: 規約に「許可なくデータを再掲載しない」とあります。「いまのソラナ」の預かり資産・ステーブルコイン・取引高・手数料の4つが当たります。許可を取るか、4つを外します。
 
 ## 2. 公開の直前に行うこと
@@ -59,12 +59,12 @@
 
 ### 日本語
 
-件名: Solana Info JPでのRSS見出し等の掲載許可について
+件名: SolfonでのRSS見出し等の掲載許可について
 
 ```text
 [媒体名] ご担当者様
 
-日本語と英語の非公式Solana情報サイト「Solana Info JP」（[サイトのURL]）を運営する[運営者名]です。
+日本語と英語の非公式Solana情報サイト「Solfon」（[サイトのURL]）を運営する[運営者名]です。
 
 貴媒体のRSSの見出し・リンク・媒体名・日時だけを掲載したく、ご連絡しました。本文と画像は掲載しません。英語の見出しは、日本語訳を添えて並べることがあります。
 
@@ -78,12 +78,12 @@
 
 ### 英語
 
-Subject: Permission to display RSS headlines and related details on Solana Info JP
+Subject: Permission to display RSS headlines and related details on Solfon
 
 ```text
 Dear [Outlet] team,
 
-My name is [Operator name], and I run Solana Info JP ([Site URL]), an unofficial Solana information site in Japanese and English.
+My name is [Operator name], and I run Solfon ([Site URL]), an unofficial Solana information site in Japanese and English.
 
 I would like permission to display only the headlines, links, outlet name, and dates and times from your RSS feed. We will not publish article text or images. We may display Japanese translations alongside English headlines.
 
