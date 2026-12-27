@@ -192,6 +192,7 @@ button {
 }
 
 .brand {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -1413,6 +1414,10 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
+.pulse-detail {
+  display: inline-block;
+}
+
 .pulse-strip dd.is-ok {
   color: var(--green);
 }
@@ -1850,6 +1855,7 @@ button {
 }
 
 .footer-notes code {
+  color: var(--muted);
   padding: 1px 5px;
   border-radius: 5px;
   background: rgba(255, 255, 255, 0.07);
@@ -1867,6 +1873,7 @@ button {
 .footer-links a {
   display: inline-flex;
   align-items: center;
+  min-width: 44px;
   min-height: 44px;
   color: var(--muted);
   font-size: calc(12.5px * var(--text-body));
@@ -1971,6 +1978,11 @@ button {
     position: relative;
     padding-top: 9px;
     padding-bottom: 2px;
+  }
+
+  /* 言語の切り替えと重なるので、上の段では出さない（下の「非公式の情報サイト」の札と、ページの下部にある）。 */
+  .site-header .brand-jp {
+    display: none;
   }
 
   /* ロゴと同じ段の右端に置く。 */
@@ -2565,6 +2577,25 @@ button {
   *::after {
     transition: none !important;
   }
+}
+
+/* ---------- 長い一覧の折りたたみ ---------- */
+
+.is-folded {
+  display: none !important;
+}
+
+.fold-btn {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 20px;
+  color: var(--text);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.fold-btn[hidden] {
+  display: none;
 }
 
 /* ---------- 大きな文字に合わせた並べ方 ---------- */

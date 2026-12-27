@@ -418,7 +418,7 @@ function renderSkills(filter = ALL) {
         <p>${esc(s.description)}</p>
         ${
           s.install
-            ? `<div class="cmd"><code>${esc(s.install)}</code><button class="copy-btn" type="button" data-copy="${esc(s.install)}" aria-label="${t('コマンドをコピー')}"><span>${t('コピー')}</span></button></div>`
+            ? `<div class="cmd"><code tabindex="0">${esc(s.install)}</code><button class="copy-btn" type="button" data-copy="${esc(s.install)}" aria-label="${t('コマンドをコピー')}"><span>${t('コピー')}</span></button></div>`
             : ''
         }
         ${s.note ? `<p class="entry-note">${esc(s.note)}</p>` : ''}
@@ -1068,11 +1068,13 @@ function paintEpoch(info) {
   const ratio = Math.min(1, Math.max(0, index / total));
   const hours = ((total - index) * SLOT_MS) / 3600000;
   const left = hours >= 1 ? t('約{n}時間', { n: Math.round(hours) }) : t('約{n}分', { n: Math.max(1, Math.round(hours * 60)) });
-  $('#pulse-epoch').textContent = t('{epoch}（{pct}% 経過・次まで{left}）', {
+  const text = t('{epoch}（{pct}% 経過・次まで{left}）', {
     epoch: info.epoch,
     pct: Math.floor(ratio * 100),
     left,
   });
+  // かっこの中は、途中で折り返さず、入らないときだけ次の行へ送る。
+  $('#pulse-epoch').innerHTML = esc(text).replace(/\s?([（(].*)$/, ' <span class="pulse-detail">$1</span>');
   $('#pulse-epoch-bar').style.width = `${(ratio * 100).toFixed(1)}%`;
 }
 
@@ -1174,6 +1176,62 @@ function setupScrollUi() {
   update();
 }
 
+/* ---------- 長い一覧の折りたたみ ---------- */
+
+// 一覧の id と、最初に出す件数。
+const FOLDS = {
+  'news-list': 6,
+  'product-grid': 6,
+  'product-live': 4,
+  'skill-grid': 6,
+  'skill-live': 4,
+  'hackathon-list': 6,
+  'hackathon-live': 4,
+  'hackathon-grid': 6,
+  'history-list': 4,
+  'sources-list': 8,
+};
+
+// 一覧は自動更新や絞り込みで描き直されるので、中身が変わるたびに数え直す。開いた状態は保つ。
+function setupFold(id, limit) {
+  const list = document.getElementById(id);
+  if (!list) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn btn-ghost fold-btn';
+  button.setAttribute('aria-controls', id);
+  list.after(button);
+  let open = false;
+
+  const paint = () => {
+    const items = [...list.children];
+    const rest = items.length - limit;
+    // 残りが1件だけなら、たたまずに出す。
+    const foldable = rest > 1;
+    items.forEach((el, i) => el.classList.toggle('is-folded', foldable && !open && i >= limit));
+    button.hidden = list.hidden || !foldable;
+    button.setAttribute('aria-expanded', String(open));
+    button.textContent = open ? t('折りたたむ') : t('残り{n}件を表示', { n: rest });
+  };
+
+  button.addEventListener('click', () => {
+    open = !open;
+    paint();
+    if (open) {
+      // キーボードと読み上げで、開いた最初の項目から続けて読めるようにする。
+      const next = list.children[limit];
+      const target = next && (next.querySelector('a, button') || next);
+      if (target === next) next.tabIndex = -1;
+      if (target) target.focus({ preventScroll: true });
+    } else {
+      button.scrollIntoView({ block: 'center' });
+    }
+  });
+
+  new MutationObserver(paint).observe(list, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+  paint();
+}
+
 /* ---------- 言語の切り替え ---------- */
 
 // 選んだ言語を覚え、いま見ている欄を保ったまま移る。
@@ -1191,8 +1249,6 @@ function setupLangSwitch() {
 }
 
 function init() {
-  $('#meta-updated').textContent = META.updated;
-
   renderTicker();
   setupTickerToggle();
   setupLangSwitch();
@@ -1232,6 +1288,7 @@ function init() {
   renderAbout();
   renderSources();
 
+  for (const [id, limit] of Object.entries(FOLDS)) setupFold(id, limit);
   setupScrollUi();
 
   loadLive();

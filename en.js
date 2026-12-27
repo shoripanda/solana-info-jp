@@ -24,8 +24,6 @@ export default {
     "<a href=\"#pulse\" data-spy=\"pulse\">Status</a> <a href=\"#news\" data-spy=\"news\">News</a> <a href=\"#dev\" data-spy=\"dev\">Protocol</a> <a href=\"#products\" data-spy=\"products\">Products</a> <a href=\"#skills\" data-spy=\"skills\">Skills and MCP</a> <a href=\"#hackathons\" data-spy=\"hackathons\">Hackathons</a> <a href=\"#memes\" data-spy=\"memes\">Memes</a> <a href=\"#sources\" data-spy=\"sources\">Sources</a> <a href=\"#about\" data-spy=\"about\">About</a>",
   "<a href=\"./en/\" hreflang=\"en\" lang=\"en\">English</a> <a href=\"./\" hreflang=\"ja\" lang=\"ja\" aria-current=\"true\">日本語</a>":
     "<a href=\"./en/\" hreflang=\"en\" lang=\"en\">English</a> <a href=\"./\" hreflang=\"ja\" lang=\"ja\" aria-current=\"true\">日本語</a>",
-  "<span class=\"live-dot\" aria-hidden=\"true\"></span> <span><span id=\"meta-updated\"></span>時点・非公式の情報サイト</span>":
-    "<span class=\"live-dot\" aria-hidden=\"true\"></span> <span><span id=\"meta-updated\"></span>, unofficial information site</span>",
   "<span class=\"h1-line\">速いチェーンに、</span><br /><span class=\"h1-line\">速い情報を。</span>":
     "<span class=\"h1-line\">A fast chain.</span><br /><span class=\"h1-line\">Clear information.</span>",
   "Solana のいまの状況、ニュース、開発の動き、新プロダクト、AI 向けスキルと MCP、ミームコインを1か所にまとめています。":
@@ -580,4 +578,14 @@ export default {
     "Removed the four figures for total value locked, stablecoins, trading volume, and fees from “Solana right now” to comply with the data source’s terms of use.",
   "Solana Status から自動取得":
     "Automatically retrieved from Solana Status",
+  "<span class=\"live-dot\" aria-hidden=\"true\"></span> <span>非公式の情報サイト</span>":
+    "<span class=\"live-dot\" aria-hidden=\"true\"></span> <span>Unofficial information site</span>",
+  "折りたたむ":
+    "Show less",
+  "残り{n}件を表示":
+    "Show more ({n})",
+  "このプルリクエストは、SIMD-0602の状態を「取り下げ」に変え、SIMD-0741に置き換えられたと記します。SIMD-0741で話がまとまりつつあり、SIMD-0602が不要になるためです。":
+    "This pull request changes SIMD-0602’s status to “Withdrawn” and notes that SIMD-0741 replaces it. Agreement is taking shape around SIMD-0741, making SIMD-0602 unnecessary.",
+  "長い一覧（ニュース、プロダクト、スキル・MCP、ハッカソン、更新履歴、出典）は最初の数件だけを表示し、ボタンで残りを開けるようにしました。スマホで見出しの文字が重なる問題も直しました。":
+    "Long lists (news, products, skills and MCP, hackathons, update history, and sources) now show only the first few items, with a button to show the rest. We also fixed overlapping heading text on phones.",
 };
