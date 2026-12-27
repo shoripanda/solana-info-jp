@@ -9,16 +9,16 @@ export const META = {
 export const OPERATOR = {
   rows: [
     { label: 'サイト名', value: 'Solana Info JP（ソラナ情報局）' },
-    { label: '運営者', value: '個人運営' },
+    { label: '運営者', value: 'Shorixyz' },
     { label: 'サイトの種類', value: 'Solana の非公式情報サイト' },
     { label: 'サイトの目的', value: 'Solana の情報を1か所で読めるようにすること' },
     { label: '開設', value: '2026年12月' },
-    { label: '最終更新', value: '2026年12月26日' },
-    { label: 'お問い合わせ', value: '準備中' },
+    { label: '最終更新', value: '2026年12月27日' },
+    { label: 'お問い合わせ', value: 'X の @reposapo' },
     { label: '広告・PR', value: 'なし' },
     { label: '編集', value: '変更はリポジトリの履歴で確認できます' },
   ],
-  note: '掲載データは data.js、自動で集めた情報は /api/news と /api/updates から機械でも読めます。記事の誤りや掲載の取り下げのご依頼は、お問い合わせの窓口で受け付けます。窓口は準備ができ次第ここに記載します。',
+  note: '掲載データは data.js、自動で集めた情報は /api/news と /api/updates から機械でも読めます。記事の誤りや掲載の取り下げのご依頼は、上のお問い合わせ先で受け付けます。',
 };
 
 // 編集方針（「このサイトについて」に表示される）。
@@ -87,6 +87,10 @@ export const PRIVACY = [
 
 // 更新履歴（新しい順）。
 export const HISTORY = [
+  {
+    date: '2026-12-27',
+    text: '運営者名とお問い合わせ先を記載しました。',
+  },
   {
     date: '2026-12-26',
     text: 'ニュースを、報じた媒体の多い話題から並べるようにしました。利用規約を追加し、プライバシーポリシーを書き直しました。',
