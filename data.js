@@ -14,7 +14,7 @@ export const OPERATOR = {
     { label: 'サイトの目的', value: 'Solana の情報を1か所で読めるようにすること' },
     { label: '開設', value: '2026年12月' },
     { label: '最終更新', value: '2026年12月27日' },
-    { label: 'お問い合わせ', value: 'X の @reposapo' },
+    { label: 'お問い合わせ', value: 'X の @reposapo、テレグラムの @Shoristepn' },
     { label: '広告・PR', value: 'なし' },
     { label: '編集', value: '変更はリポジトリの履歴で確認できます' },
   ],

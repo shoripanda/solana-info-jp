@@ -374,7 +374,7 @@ export default {
   "最終更新": "Last updated",
   "2026年12月27日": "December 27, 2026",
   "お問い合わせ": "Contact",
-  "X の @reposapo": "@reposapo on X",
+  "X の @reposapo、テレグラムの @Shoristepn": "@reposapo on X, @Shoristepn on Telegram",
   "広告・PR": "Advertising and sponsored content",
   "なし": "None",
   "編集": "Editorial",
