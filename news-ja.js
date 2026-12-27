@@ -10,5 +10,7 @@ export const NEWS_JA = {
   "https://solanafloor.com/news/bitcoin-faces-first-ever-2nd-annual-loss": "ビットコイン、初の2年連続年間下落の可能性　ソラナETFは3週続いた資金流出が止まる",
   "https://bitcoinist.com/arthur-hayes-hype-vs-sol-charity-bet/": "Arthur Hayes、HYPE対SOLの10万ドルの賭け終了を前に寄付先を探す",
   "https://cryptoticker.io/en/sol-strategies-sells-35-percent-solana-loans/": "SOL Strategies、貸し手への返済で保有ソラナの35％を売却",
-  "https://cryptoticker.io/en/solana-whale-540000-sol-four-exchanges/": "ETFからの資金流出が再開、ソラナ大口保有者が54万SOLを4つの取引所に送金"
+  "https://cryptoticker.io/en/solana-whale-540000-sol-four-exchanges/": "ETFからの資金流出が再開、ソラナ大口保有者が54万SOLを4つの取引所に送金",
+  "https://bitcoinist.com/solana-price-dex-volume-60/": "ソラナの週間取引額は80億8000万ドル、SOLは60ドル維持に苦戦",
+  "https://u.today/solana-co-founder-shares-2027-predictions-no-fed-rate-cuts-and-1-trillion-for-stablecoins": "ソラナ共同創業者の2027年予測、FRB利下げなし、ステーブルコインは1兆ドル"
 };

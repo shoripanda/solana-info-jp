@@ -2,7 +2,7 @@
 /* ローカルの server.mjs と公開用の sites/worker.mjs から使う。 */
 /* スキル・MCP: GitHub 検索 / ハッカソン: hackathons.solana.com / */
 /* 新着プロダクト: フィード / 話題のトークン: GeckoTerminal / */
-/* チェーンの指標: DefiLlama と status.solana.com / 開発の動き: GitHub */
+/* 稼働状況: status.solana.com / 開発の動き: GitHub */
 
 import { PRODUCTS, SIMD_NOTES } from './data.js';
 
@@ -12,7 +12,7 @@ const TTL = {
   hackathons: 10 * 60 * 1000,
   products: 10 * 60 * 1000,
   trending: 5 * 60 * 1000,
-  chain: 15 * 60 * 1000,
+  chain: 5 * 60 * 1000,
   dev: 30 * 60 * 1000,
 };
 
@@ -502,42 +502,10 @@ function getTrending() {
   });
 }
 
-/* ---------- チェーンの指標（DefiLlama と status.solana.com） ---------- */
+/* ---------- 稼働状況（status.solana.com） ---------- */
 
 async function fetchJson(url, headers = {}) {
   return JSON.parse(await fetchText(url, { accept: 'application/json', ...headers }));
-}
-
-const SERIES_DAYS = 30;
-
-// 日ごとの値の並びから、いまの値・7日前との差・30日分の動きを作る。
-function fromDaily(points) {
-  const series = points.filter((v) => Number.isFinite(v) && v > 0).slice(-SERIES_DAYS);
-  if (series.length < 8) throw new Error('series too short');
-  const usd = series[series.length - 1];
-  const weekAgo = series[series.length - 8];
-  return { usd, change: (usd / weekAgo - 1) * 100, basis: 'week-ago', series };
-}
-
-// 1日の合計（取引高・手数料）。差は「直近7日の合計」と「その前の7日の合計」で比べる。
-function fromOverview(data) {
-  const usd = Number(data && data.total24h);
-  if (!Number.isFinite(usd) || usd <= 0) throw new Error('no total');
-  const change = Number(data.change_7dover7d);
-  const chart = Array.isArray(data.totalDataChart) ? data.totalDataChart : [];
-  const top = convertEach(data.protocols, (p) =>
-    p.name && Number(p.total24h) > 0 ? { name: String(p.name), usd: Number(p.total24h) } : null,
-  )
-    .sort((a, b) => b.usd - a.usd)
-    .slice(0, 3)
-    .map((p) => p.name);
-  return {
-    usd,
-    change: Number.isFinite(change) ? change : null,
-    basis: 'week-over-week',
-    series: convertEach(chart, (row) => (Number(row[1]) > 0 ? Number(row[1]) : null)).slice(-SERIES_DAYS),
-    top,
-  };
 }
 
 const STATUS_LABEL = {
@@ -562,38 +530,7 @@ async function networkStatus() {
 }
 
 function getChain() {
-  return cached(
-    'chain',
-    async () => {
-      const llama = 'https://api.llama.fi';
-      const overview = (kind) =>
-        fetchJson(`${llama}/overview/${kind}/solana?excludeTotalDataChartBreakdown=true`).then(fromOverview);
-      const [tvl, stables, dex, fees, status] = await Promise.allSettled([
-        fetchJson(`${llama}/v2/historicalChainTvl/Solana`).then((rows) =>
-          fromDaily(convertEach(rows, (r) => Number(r.tvl))),
-        ),
-        fetchJson('https://stablecoins.llama.fi/stablecoincharts/Solana').then((rows) =>
-          fromDaily(convertEach(rows, (r) => Number(r.totalCirculatingUSD.peggedUSD))),
-        ),
-        overview('dexs'),
-        overview('fees'),
-        networkStatus(),
-      ]);
-      const value = (r) => (r.status === 'fulfilled' ? r.value : null);
-      const chain = {
-        tvl: value(tvl),
-        stables: value(stables),
-        dex: value(dex),
-        fees: value(fees),
-        status: value(status),
-      };
-      // 1つも取れなかったときは例外にして、前回の結果を使う。
-      if (!Object.values(chain).some(Boolean)) throw new Error('no chain data');
-      return chain;
-    },
-    null,
-    null,
-  );
+  return cached('chain', async () => ({ status: await networkStatus() }), null, null);
 }
 
 /* ---------- 開発の動き（仕様の提案とバリデーターの新しい版） ---------- */
@@ -695,7 +632,7 @@ export async function getUpdates() {
     hackathons: hackathons.items,
     products: products.items,
     trending: trending.items,
-    // 指標と開発の動きは、取得できていないとき null になる。
+    // 稼働状況と開発の動きは、取得できていないとき null になる。
     chain: chain.items,
     dev: dev.items,
   };

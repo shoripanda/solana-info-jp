@@ -40,12 +40,8 @@ export default {
   "エポック": "Epoch",
   "止める": "Pause",
   "いまのソラナ": "Solana right now",
-  "お金と利用がどれだけ動いているかを、4つの数字で見ます。金額は米ドル建てで、線は直近30日の動きです。":
-    "Four figures show how money and usage are moving. Amounts are in US dollars, and the lines show trends over the last 30 days.",
   "稼働状況": "Network status",
   "取引の速さ": "Transaction speed",
-  "金額は <a href=\"https://defillama.com/chain/solana\" target=\"_blank\" rel=\"noopener noreferrer\">DefiLlama<span class=\"ext\" aria-hidden=\"true\">↗</span><span class=\"sr-only\">（新しいタブで開く）</span></a>、稼働状況は <a href=\"https://status.solana.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Solana Status<span class=\"ext\" aria-hidden=\"true\">↗</span><span class=\"sr-only\">（新しいタブで開く）</span></a>、エポックと取引の速さは公開 RPC から取得しています。集計のしかたで、ほかのサイトと数字が違うことがあります。":
-    "Financial data comes from <a href=\"https://defillama.com/chain/solana\" target=\"_blank\" rel=\"noopener noreferrer\">DefiLlama<span class=\"ext\" aria-hidden=\"true\">↗</span><span class=\"sr-only\"> (opens in a new tab)</span></a>, network status from <a href=\"https://status.solana.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Solana Status<span class=\"ext\" aria-hidden=\"true\">↗</span><span class=\"sr-only\"> (opens in a new tab)</span></a>, and epoch and transaction speed data from public RPC endpoints. Figures may differ from other sites because of how data is aggregated.",
   "ニュース": "News",
   "詳しくは元記事で確認してください。": "Read the original article for details.",
   "開発の動き": "Protocol changes",
@@ -460,8 +456,6 @@ export default {
     "A system for agents to pay in stablecoins per request when using APIs or content. At Breakpoint, agent payments were reported to have reached $100 million.",
   "Helius の MCP サーバー、スキル、CLI、Claude Code プラグインをまとめたエージェント向けツール群（2026年11月19日発表）。":
     "A toolkit for agents that brings together Helius’s MCP server, skills, CLI and Claude Code plugin (announced November 19, 2026).",
-  "DefiLlama（預かり資産・ステーブルコイン・取引高・手数料）":
-    "DefiLlama (value locked, stablecoins, trading volume and fees)",
   "Solana Status（稼働状況）": "Solana Status (network status)",
   "Solana Improvement Documents（仕様の提案）": "Solana Improvement Documents (specification proposals)",
   "Agave のリリース": "Agave releases",
@@ -545,20 +539,9 @@ export default {
   "賞金目標 {v} を募集中": "Raising funds toward a {v} prize pool",
   "締切まであと{n}日": "{n} days until the deadline",
   "hackathons.solana.com から自動取得": "Automatically collected from hackathons.solana.com",
-  "預かり資産（TVL）": "Value locked (TVL)",
-  "DeFi のアプリに預けられている資産の合計": "Total value of assets deposited in DeFi apps",
-  "Solana の上で発行されている残高": "Outstanding supply issued on Solana",
-  "DEX の取引高": "DEX trading volume",
-  "分散型取引所での直近24時間の売買額": "Trading volume on decentralized exchanges over the last 24 hours",
-  "手数料": "Fees",
-  "利用者がアプリとチェーンに払った直近24時間の額": "Amount users paid to apps and the chain in the last 24 hours",
-  "7日前より": "vs 7 days ago",
-  "前の週より": "vs previous week",
   "いまは取得できていません。": "Data is currently unavailable.",
-  "多い順：": "Most first:",
   "新しい提案": "New proposals",
   "・予備の一覧（{date}時点）": "· Fallback list (as of {date})",
-  "DefiLlama・Solana Status から自動取得": "Automatically retrieved from DefiLlama and Solana Status",
   "GitHub から自動取得": "Automatically collected from GitHub",
   "約{n}時間": "About {n} hours",
   "約{n}分": "About {n} minutes",
@@ -589,4 +572,12 @@ export default {
   "お問い合わせで受け取った連絡先と内容は、返答と必要な対応にだけ使います。法令による求めがある場合を除き、本人の同意なく第三者に渡しません。": "We use the contact details and information received through inquiries only to reply and take any necessary action. We do not share them with third parties without the person's consent, unless required by law.",
   "アクセス解析や広告の配信を始める場合は、開始前にこの方針を改めてお知らせします。": "If we introduce analytics or advertising, we will update this policy and announce the change before starting.",
   "利用規約": "Terms of use",
+  "稼働状況、エポックの進み具合と次までのおよその時間、1秒あたりの取引件数（投票を除く）を表示します。":
+    "Shows network status, epoch progress and estimated time until the next epoch, and transactions per second (excluding votes).",
+  "稼働状況は <a href=\"https://status.solana.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Solana Status<span class=\"ext\" aria-hidden=\"true\">↗</span><span class=\"sr-only\">（新しいタブで開く）</span></a> から、エポックと取引件数は公開 RPC から取得しています。次のエポックまでの時間は、1スロット0.4秒として見積もっています。":
+    "Network status comes from <a href=\"https://status.solana.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Solana Status<span class=\"ext\" aria-hidden=\"true\">↗</span><span class=\"sr-only\"> (opens in a new tab)</span></a>; epoch data and transaction counts come from public RPC. Time until the next epoch is estimated at 0.4 seconds per slot.",
+  "取得元の利用条件に合わせるため、「いまのソラナ」から預かり資産・ステーブルコイン・取引高・手数料の4つの数字を外しました。":
+    "Removed the four figures for total value locked, stablecoins, trading volume, and fees from “Solana right now” to comply with the data source’s terms of use.",
+  "Solana Status から自動取得":
+    "Automatically retrieved from Solana Status",
 };

@@ -19,7 +19,6 @@ const {
   PRIVACY,
   HISTORY,
   PRODUCTS,
-  PULSE_FALLBACK,
   SIMD_NOTES,
   SKILLS,
   SOL_FALLBACK,
@@ -837,62 +836,9 @@ function renderLiveHackathons(items) {
   $('#hackathon-live-status').textContent = t('hackathons.solana.com から自動取得');
 }
 
-/* ---------- いまのソラナ（指標） ---------- */
-
-const PULSE_METRICS = [
-  ['tvl', t('預かり資産（TVL）'), t('DeFi のアプリに預けられている資産の合計')],
-  ['stables', t('ステーブルコイン'), t('Solana の上で発行されている残高')],
-  ['dex', t('DEX の取引高'), t('分散型取引所での直近24時間の売買額')],
-  ['fees', t('手数料'), t('利用者がアプリとチェーンに払った直近24時間の額')],
-];
-const CHANGE_BASIS = { 'week-ago': t('7日前より'), 'week-over-week': t('前の週より') };
-
-// 金額を、日本語は億・万、英語は billion・million で表す。数字と単位は大きさを変えて表示するので分けて返す。
-function usdParts(v) {
-  const n = Number(v);
-  if (!Number.isFinite(n)) return ['—', ''];
-  if (isEn) {
-    if (n >= 1e9) return [`$${(n / 1e9).toFixed(2)}`, ' billion'];
-    if (n >= 1e6) return [`$${(n / 1e6).toFixed(1)}`, ' million'];
-    return [`$${Math.round(n).toLocaleString('en-US')}`, ''];
-  }
-  if (n >= 1e8) return [(n / 1e8).toFixed(1), '億ドル'];
-  if (n >= 1e4) return [Math.round(n / 1e4).toLocaleString('en-US'), '万ドル'];
-  return [Math.round(n).toLocaleString('en-US'), 'ドル'];
-}
-
-// 30日の動き。増減の色は直近7日の差と食い違うことがあるので、線には付けない。
-function trendSvg(values) {
-  if (!Array.isArray(values) || values.length < 2) return '';
-  const min = Math.min(...values);
-  const span = Math.max(...values) - min || 1;
-  const points = values
-    .map((v, i) => `${((i / (values.length - 1)) * 120).toFixed(1)},${(38 - ((v - min) / span) * 36).toFixed(1)}`)
-    .join(' ');
-  return `<svg class="pulse-trend" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"><polyline points="${points}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
-}
+/* ---------- いまのソラナ（稼働状況） ---------- */
 
 function renderPulse(chain) {
-  $('#pulse-grid').innerHTML = PULSE_METRICS.map(([key, label, about]) => {
-    const m = chain[key];
-    if (!m) {
-      return `<div class="pulse-item"><p class="fact-label">${label}</p><p class="pulse-value">—</p><p class="fact-note">${t('いまは取得できていません。')}</p></div>`;
-    }
-    const [num, unit] = usdParts(m.usd);
-    const change = Number.isFinite(m.change)
-      ? `<p class="pulse-change ${pctClass(m.change)}">${isEn ? `${fmtPct(m.change)} ${CHANGE_BASIS[m.basis] || ''}` : `${CHANGE_BASIS[m.basis] || ''} ${fmtPct(m.change)}`}</p>`
-      : '';
-    const top = Array.isArray(m.top) && m.top.length ? `<br />${t('多い順：')}${m.top.map(esc).join(isEn ? ', ' : '、')}` : '';
-    return `
-      <div class="pulse-item">
-        <p class="fact-label">${label}</p>
-        <p class="pulse-value">${esc(num)}<span>${unit}</span></p>
-        ${change}
-        ${trendSvg(m.series)}
-        <p class="fact-note">${about}${top}</p>
-      </div>`;
-  }).join('');
-
   const health = $('#pulse-health');
   const st = chain.status;
   if (!st) {
@@ -954,7 +900,7 @@ function renderDev(dev) {
       .join('') || `<p class="empty">${t('いまは取得できていません。')}</p>`;
 }
 
-// 指標と開発の動きは、取得できたときだけ描き直す。取れないときは前の表示を残す。
+// 稼働状況と開発の動きは、取得できたときだけ描き直す。取れないときは前の表示を残す。
 function paintBoard(statusId, base, info, render, data) {
   if (!data) return;
   try {
@@ -1000,7 +946,7 @@ async function loadUpdates() {
       }
     }
     const info = data.sections || {};
-    paintBoard('pulse-status', t('DefiLlama・Solana Status から自動取得'), info.chain, renderPulse, data.chain);
+    paintBoard('pulse-status', t('Solana Status から自動取得'), info.chain, renderPulse, data.chain);
     paintBoard('dev-status', t('GitHub から自動取得'), info.dev, renderDev, data.dev);
   } catch {
     // 取得できないときは、前回表示した内容をそのまま残す
@@ -1258,8 +1204,6 @@ function init() {
   }
   paintSolBoard({ ...SOL_FALLBACK, mcap: SOL_FALLBACK.mcapJpy * rate }, null);
 
-  renderPulse(PULSE_FALLBACK.chain);
-  $('#pulse-status').textContent = t('参考値（{date}時点）', { date: fmtDate(PULSE_FALLBACK.date) });
   renderDev(DEV_FALLBACK.dev);
   $('#dev-status').textContent = t('参考情報（{date}時点）', { date: fmtDate(DEV_FALLBACK.date) });
 

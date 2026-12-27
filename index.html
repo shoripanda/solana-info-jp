@@ -120,10 +120,9 @@
               <span class="live-note" id="pulse-status" role="status"></span>
             </div>
             <p class="section-desc">
-              お金と利用がどれだけ動いているかを、4つの数字で見ます。金額は米ドル建てで、線は直近30日の動きです。
+              稼働状況、エポックの進み具合と次までのおよその時間、1秒あたりの取引件数（投票を除く）を表示します。
             </p>
           </header>
-          <div class="pulse-grid" id="pulse-grid"></div>
           <dl class="pulse-strip">
             <div>
               <dt>稼働状況</dt>
@@ -140,9 +139,7 @@
             </div>
           </dl>
           <p class="entry-note">
-            金額は
-            <a href="https://defillama.com/chain/solana" target="_blank" rel="noopener noreferrer">DefiLlama<span class="ext" aria-hidden="true">↗</span><span class="sr-only">（新しいタブで開く）</span></a>、稼働状況は
-            <a href="https://status.solana.com/" target="_blank" rel="noopener noreferrer">Solana Status<span class="ext" aria-hidden="true">↗</span><span class="sr-only">（新しいタブで開く）</span></a>、エポックと取引の速さは公開 RPC から取得しています。集計のしかたで、ほかのサイトと数字が違うことがあります。
+            稼働状況は <a href="https://status.solana.com/" target="_blank" rel="noopener noreferrer">Solana Status<span class="ext" aria-hidden="true">↗</span><span class="sr-only">（新しいタブで開く）</span></a> から、エポックと取引件数は公開 RPC から取得しています。次のエポックまでの時間は、1スロット0.4秒として見積もっています。
           </p>
         </div>
       </section>
